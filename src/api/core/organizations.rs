@@ -1274,7 +1274,7 @@ async fn bulk_reinvite_members(
 
     let mut bulk_response = Vec::new();
     for member_id in data.ids {
-        let err_msg = match reinvite_member_impl(&org_id, &member_id, &headers.user.email, &conn).await {
+        let err_msg = match reinvite_member_impl(&org_id, &member_id, &headers, &conn).await {
             Ok(()) => String::new(),
             Err(e) => {
                 warn!("Unable to reinvite member {member_id}: {e:?}");
@@ -1310,19 +1310,17 @@ async fn reinvite_member(
     if org_id != headers.org_id {
         err!(crate::i18n::org_not_found(locale), "Organization id's do not match");
     }
-    reinvite_member_impl(&org_id, &member_id, &headers.user.email, &conn).await
+    reinvite_member_impl(&org_id, &member_id, &headers, &conn).await
 }
 
 async fn reinvite_member_impl(
     org_id: &OrganizationId,
     member_id: &MembershipId,
-    invited_by_email: &str,
+    headers: &AdminHeaders,
     conn: &DbConn,
 ) -> EmptyResult {
-    let locale = User::find_by_mail(invited_by_email, conn)
-        .await
-        .and_then(|u| u.locale)
-        .unwrap_or_else(|| crate::i18n::normalize_locale(&CONFIG.default_locale()));
+    let default_locale = CONFIG.default_locale();
+    let locale = headers.user.locale.as_deref().unwrap_or(default_locale.as_str());
     let Some(member) = Membership::find_by_uuid_and_org(member_id, org_id, conn).await else {
         err!(crate::i18n::org_user_not_invited(&locale))
     };
@@ -1345,8 +1343,10 @@ async fn reinvite_member_impl(
         err!(crate::i18n::org_error_lookup_organization(&locale))
     };
 
+    let member_uuid = member.uuid.clone();
+
     if CONFIG.mail_enabled() {
-        mail::send_invite(&user, org_id.clone(), member.uuid, &org_name, Some(invited_by_email.to_owned())).await?;
+        mail::send_invite(&user, org_id.clone(), member.uuid, &org_name, Some(headers.user.email.clone())).await?;
     } else if user.password_hash.is_empty() {
         let invitation = Invitation::new(&user.email);
         invitation.save(conn).await?;
@@ -1356,6 +1356,17 @@ async fn reinvite_member_impl(
         member.status = MembershipStatus::Accepted as i32;
         member.save(conn).await?;
     }
+
+    log_event(
+        EventType::OrganizationUserReinvited,
+        &member_uuid,
+        org_id,
+        &headers.user.uuid,
+        headers.device.atype,
+        &headers.ip.ip,
+        conn,
+    )
+    .await;
 
     Ok(())
 }

@@ -114,6 +114,8 @@ pub enum EventType {
     // OrganizationUserRevoked_TwoFactorNonCompliance = 1520,
     // OrganizationUserRevoked_SingleOrganizationNonCompliance = 1521,
     OrganizationUserNotificationBannerActionClicked = 1522,
+    OrganizationUserInviteReminderSent = 1527,
+    OrganizationUserReinvited = 1528,
 
     // Organization
     OrganizationUpdated = 1600,
