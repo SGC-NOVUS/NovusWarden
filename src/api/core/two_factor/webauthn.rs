@@ -35,13 +35,21 @@ use crate::{
 static WEBAUTHN: LazyLock<Webauthn> = LazyLock::new(|| {
     let domain = CONFIG.domain();
     let domain_origin = CONFIG.domain_origin();
-    let rp_id = Url::parse(&domain).map(|u| u.domain().map(str::to_owned)).ok().flatten().unwrap_or_default();
+    let rp_id = CONFIG.effective_webauthn_rp_id();
     let rp_origin = Url::parse(&domain_origin).unwrap();
 
-    let webauthn = WebauthnBuilder::new(&rp_id, &rp_origin)
+    let mut webauthn = WebauthnBuilder::new(&rp_id, &rp_origin)
         .expect("Creating WebauthnBuilder failed")
         .rp_name(&domain)
         .timeout(Duration::from_mins(1));
+
+    for origin in CONFIG.webauthn_origins() {
+        if origin != domain_origin
+            && let Ok(extra_origin) = Url::parse(&origin)
+        {
+            webauthn = webauthn.append_allowed_origin(&extra_origin);
+        }
+    }
 
     webauthn.build().expect("Building Webauthn failed")
 });

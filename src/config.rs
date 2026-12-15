@@ -461,6 +461,8 @@ macro_rules! make_config {
                     "sso_authority",
                     "sso_callback_path",
                     "sso_client_id",
+                    "webauthn_allowed_origins",
+                    "webauthn_rp_id",
                     "yubico_client_id",
                     "yubico_server",
                 ];
@@ -598,6 +600,10 @@ make_config! {
         domain_origin:          String, false,  auto,   |c| extract_url_origin(&c.domain);
         /// Domain path |> Domain URL path (in https://example.com:8443/path, /path is the path)
         domain_path:            String, false,  auto,   |c| extract_url_path(&c.domain);
+        /// WebAuthn RP ID |> Optional parent/registrable domain for WebAuthn & Passkeys (e.g. example.com for pass.example.com and nw.example.com). Defaults to DOMAIN host.
+        webauthn_rp_id:         String, false,  option;
+        /// WebAuthn allowed origins |> Comma-separated extra origins allowed for WebAuthn, CORS, and /.well-known/webauthn (e.g. https://nw.example.com).
+        webauthn_allowed_origins: String, false, def,   String::new();
         /// Enable web vault
         web_vault_enabled:      bool,   false,  def,    true;
         /// Use Vue 3 Web Vault |> Serves the modern Vue 3 Web Vault (web-vault-vue/) when available instead of legacy web-vault/
@@ -1057,6 +1063,51 @@ fn validate_config(cfg: &ConfigItems, on_update: bool) -> Result<(), Error> {
         );
     }
 
+    let Ok(domain_url) = Url::parse(&cfg.domain) else {
+        err!("`DOMAIN` is not a valid URL");
+    };
+    let effective_rp_id = match cfg.webauthn_rp_id.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        Some(rp_id) => {
+            if rp_id.contains("://") || rp_id.contains('/') || rp_id.chars().any(char::is_whitespace) {
+                err!(
+                    "`WEBAUTHN_RP_ID` must be a bare hostname/domain (for example: 'example.com'), without protocol or path"
+                );
+            }
+            let rp_lower = rp_id.to_ascii_lowercase();
+            let Some(domain_host) = domain_url.host_str().map(str::to_ascii_lowercase) else {
+                err!("`DOMAIN` must have a valid hostname when `WEBAUTHN_RP_ID` is set");
+            };
+            if !host_matches_rp_id(&domain_host, &rp_lower) {
+                err!(format!(
+                    "`DOMAIN` host '{domain_host}' must match or be a subdomain of `WEBAUTHN_RP_ID` '{rp_lower}'"
+                ));
+            }
+            rp_lower
+        }
+        None => domain_url.host_str().unwrap_or_default().to_ascii_lowercase(),
+    };
+
+    for raw in cfg.webauthn_allowed_origins.split(',') {
+        let trimmed = raw.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let Ok(url) = Url::parse(trimmed) else {
+            err!(format!("`WEBAUTHN_ALLOWED_ORIGINS` contains an invalid URL: '{trimmed}'"));
+        };
+        if !matches!(url.scheme(), "http" | "https") {
+            err!(format!("`WEBAUTHN_ALLOWED_ORIGINS` entry '{trimmed}' must start with http:// or https://"));
+        }
+        let Some(host) = url.host_str().map(str::to_ascii_lowercase) else {
+            err!(format!("`WEBAUTHN_ALLOWED_ORIGINS` entry '{trimmed}' is missing a hostname"));
+        };
+        if !effective_rp_id.is_empty() && !host_matches_rp_id(&host, &effective_rp_id) {
+            err!(format!(
+                "`WEBAUTHN_ALLOWED_ORIGINS` host '{host}' must match or be a subdomain of '{effective_rp_id}'"
+            ));
+        }
+    }
+
     let valid_fill_assist_rules_url = Url::parse(&cfg.fill_assist_rules_url).is_ok_and(|url| {
         url.scheme() == "https"
             && url.has_host()
@@ -1452,6 +1503,11 @@ fn validate_sso_master_password_policy(
     }
 }
 
+/// Returns true if `host` equals `rp_id` or is a subdomain of `rp_id` (both lowercase).
+fn host_matches_rp_id(host: &str, rp_id: &str) -> bool {
+    host == rp_id || host.strip_suffix(rp_id).is_some_and(|prefix| prefix.ends_with('.'))
+}
+
 /// Extracts an RFC 6454 web origin from a URL.
 fn extract_url_origin(url: &str) -> String {
     match Url::parse(url) {
@@ -1760,6 +1816,38 @@ impl Config {
 
     pub fn is_webauthn_2fa_supported(&self) -> bool {
         Url::parse(&self.domain()).expect("DOMAIN not a valid URL").domain().is_some()
+    }
+
+    pub fn effective_webauthn_rp_id(&self) -> String {
+        self.webauthn_rp_id()
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_ascii_lowercase)
+            .unwrap_or_else(|| {
+                Url::parse(&self.domain()).ok().and_then(|u| u.domain().map(str::to_owned)).unwrap_or_default()
+            })
+    }
+
+    pub fn webauthn_origins(&self) -> Vec<String> {
+        let mut origins = Vec::new();
+        let primary = self.domain_origin();
+        if !primary.is_empty() {
+            origins.push(primary);
+        }
+        for raw in self.webauthn_allowed_origins().split(',') {
+            let trimmed = raw.trim();
+            if trimmed.is_empty() {
+                continue;
+            }
+            if let Ok(url) = Url::parse(trimmed) {
+                let origin = url.origin().ascii_serialization();
+                if origin != "null" && !origins.contains(&origin) {
+                    origins.push(origin);
+                }
+            }
+        }
+        origins
     }
 
     /// Tests whether the admin token is set to a non-empty value.

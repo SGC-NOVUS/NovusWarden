@@ -167,7 +167,7 @@ impl Cors {
         let safari_extension_origin = "file://";
         let desktop_custom_file_origin = "bw-desktop-file://bundle";
 
-        if origin == CONFIG.domain_origin()
+        if CONFIG.webauthn_origins().contains(&origin)
             || origin == safari_extension_origin
             || origin == desktop_custom_file_origin
             || (CONFIG.sso_enabled() && origin == CONFIG.sso_authority())

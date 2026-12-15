@@ -238,6 +238,9 @@ fn web_index_head() -> EmptyResult {
 #[get("/app-id.json")]
 fn app_id() -> Cached<(ContentType, Json<Value>)> {
     let content_type = ContentType::new("application", "fido.trusted-apps+json");
+    let mut ids = CONFIG.webauthn_origins();
+    ids.push("ios:bundle-id:com.8bit.bitwarden".to_owned());
+    ids.push("android:apk-key-hash:dUGFzUzf3lmHSLBDBIv+WaFyZMI".to_owned());
 
     Cached::long(
         (
@@ -246,20 +249,7 @@ fn app_id() -> Cached<(ContentType, Json<Value>)> {
             "trustedFacets": [
                 {
                 "version": { "major": 1, "minor": 0 },
-                "ids": [
-                    // Per <https://fidoalliance.org/specs/fido-v2.0-id-20180227/fido-appid-and-facets-v2.0-id-20180227.html#determining-the-facetid-of-a-calling-application>:
-                    //
-                    // "In the Web case, the FacetID MUST be the Web Origin [RFC6454]
-                    // of the web page triggering the FIDO operation, written as
-                    // a URI with an empty path. Default ports are omitted and any
-                    // path component is ignored."
-                    //
-                    // This leaves it unclear as to whether the path must be empty,
-                    // or whether it can be non-empty and will be ignored. To be on
-                    // the safe side, use a proper web origin (with empty path).
-                    &CONFIG.domain_origin(),
-                    "ios:bundle-id:com.8bit.bitwarden",
-                    "android:apk-key-hash:dUGFzUzf3lmHSLBDBIv+WaFyZMI" ]
+                "ids": ids
                 }]
             })),
         ),
@@ -291,7 +281,7 @@ fn well_known_webauthn() -> Cached<(ContentType, Json<Value>)> {
         (
             ContentType::JSON,
             Json(json!({
-                "origins": [CONFIG.domain_origin()]
+                "origins": CONFIG.webauthn_origins()
             })),
         ),
         true,
