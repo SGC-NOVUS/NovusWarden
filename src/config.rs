@@ -1820,14 +1820,10 @@ impl Config {
     }
 
     pub fn effective_webauthn_rp_id(&self) -> String {
-        self.webauthn_rp_id()
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .map(str::to_ascii_lowercase)
-            .unwrap_or_else(|| {
-                Url::parse(&self.domain()).ok().and_then(|u| u.domain().map(str::to_owned)).unwrap_or_default()
-            })
+        self.webauthn_rp_id().as_deref().map(str::trim).filter(|s| !s.is_empty()).map_or_else(
+            || Url::parse(&self.domain()).ok().and_then(|u| u.domain().map(str::to_owned)).unwrap_or_default(),
+            str::to_ascii_lowercase,
+        )
     }
 
     pub fn webauthn_origins(&self) -> Vec<String> {
