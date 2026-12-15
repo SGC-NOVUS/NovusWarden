@@ -233,9 +233,7 @@ async fn post_telegram_webauthn_bridge_status(
     let challenge = data.into_inner().challenge;
     let available = if let Some(user_id) = webauthn::lookup_webauthn_challenge_user(challenge.trim()) {
         telegram::can_approve_login_for_user(&user_id)
-            && TwoFactor::find_by_user_and_type(&user_id, TwoFactorType::WebauthnLoginChallenge, &conn)
-                .await
-                .is_some()
+            && TwoFactor::find_by_user_and_type(&user_id, TwoFactorType::WebauthnLoginChallenge, &conn).await.is_some()
     } else {
         false
     };
