@@ -1322,25 +1322,25 @@ async fn reinvite_member_impl(
     let default_locale = CONFIG.default_locale();
     let locale = headers.user.locale.as_deref().unwrap_or(default_locale.as_str());
     let Some(member) = Membership::find_by_uuid_and_org(member_id, org_id, conn).await else {
-        err!(crate::i18n::org_user_not_invited(&locale))
+        err!(crate::i18n::org_user_not_invited(locale))
     };
 
     if member.status != MembershipStatus::Invited as i32 {
-        err!(crate::i18n::org_user_already_accepted_or_confirmed(&locale))
+        err!(crate::i18n::org_user_already_accepted_or_confirmed(locale))
     }
 
     let Some(user) = User::find_by_uuid(&member.user_uuid, conn).await else {
-        err!(crate::i18n::org_user_not_found(&locale))
+        err!(crate::i18n::org_user_not_found(locale))
     };
 
     if !CONFIG.invitations_allowed() && user.password_hash.is_empty() {
-        err!(crate::i18n::org_invitations_not_allowed(&locale))
+        err!(crate::i18n::org_invitations_not_allowed(locale))
     }
 
     let org_name = if let Some(org) = Organization::find_by_uuid(org_id, conn).await {
         org.name
     } else {
-        err!(crate::i18n::org_error_lookup_organization(&locale))
+        err!(crate::i18n::org_error_lookup_organization(locale))
     };
 
     let member_uuid = member.uuid.clone();
