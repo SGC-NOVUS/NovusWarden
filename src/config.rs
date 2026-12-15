@@ -1066,7 +1066,7 @@ fn validate_config(cfg: &ConfigItems, on_update: bool) -> Result<(), Error> {
     let Ok(domain_url) = Url::parse(&cfg.domain) else {
         err!("`DOMAIN` is not a valid URL");
     };
-    let effective_rp_id = match cfg.webauthn_rp_id.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+    let explicit_rp_id = match cfg.webauthn_rp_id.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
         Some(rp_id) => {
             if rp_id.contains("://") || rp_id.contains('/') || rp_id.chars().any(char::is_whitespace) {
                 err!(
@@ -1082,9 +1082,9 @@ fn validate_config(cfg: &ConfigItems, on_update: bool) -> Result<(), Error> {
                     "`DOMAIN` host '{domain_host}' must match or be a subdomain of `WEBAUTHN_RP_ID` '{rp_lower}'"
                 ));
             }
-            rp_lower
+            Some(rp_lower)
         }
-        None => domain_url.host_str().unwrap_or_default().to_ascii_lowercase(),
+        None => None,
     };
 
     for raw in cfg.webauthn_allowed_origins.split(',') {
@@ -1098,13 +1098,14 @@ fn validate_config(cfg: &ConfigItems, on_update: bool) -> Result<(), Error> {
         if !matches!(url.scheme(), "http" | "https") {
             err!(format!("`WEBAUTHN_ALLOWED_ORIGINS` entry '{trimmed}' must start with http:// or https://"));
         }
-        let Some(host) = url.host_str().map(str::to_ascii_lowercase) else {
+        if url.host_str().is_none() {
             err!(format!("`WEBAUTHN_ALLOWED_ORIGINS` entry '{trimmed}' is missing a hostname"));
-        };
-        if !effective_rp_id.is_empty() && !host_matches_rp_id(&host, &effective_rp_id) {
-            err!(format!(
-                "`WEBAUTHN_ALLOWED_ORIGINS` host '{host}' must match or be a subdomain of '{effective_rp_id}'"
-            ));
+        }
+        if let Some(ref rp_id) = explicit_rp_id
+            && let Some(host) = url.host_str().map(str::to_ascii_lowercase)
+            && !host_matches_rp_id(&host, rp_id)
+        {
+            err!(format!("`WEBAUTHN_ALLOWED_ORIGINS` host '{host}' must match or be a subdomain of '{rp_id}'"));
         }
     }
 
