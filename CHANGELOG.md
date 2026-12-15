@@ -7,11 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [0.0.1] - 2026-11-01
+## [0.0.1-beta] - 2026-11-01 (Pre-Release)
 
-### 🚀 Initial Release by SGC-NOVUS (System Generations Core Novus)
+### 🚀 Initial Beta Pre-Release by SGC-NOVUS (System Generations Core Novus)
 
-This is the initial independent release of **NovusWarden**, a high-performance, Bitwarden-compatible password vault server developed and maintained by **SGC-NOVUS**.
+This is the initial independent **Beta (Pre-Release)** of **NovusWarden**, a high-performance, Bitwarden-compatible password vault server developed and maintained by **SGC-NOVUS**.
 
 ### Added
 * **NovusWarden Core Identity & Rebranding:**
