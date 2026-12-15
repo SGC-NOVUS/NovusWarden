@@ -487,6 +487,20 @@ pub fn poll_login_approval_challenge(challenge_id: &str, poll_secret: &str) -> (
 
 /// Validate and single-use-consume an approved Telegram 2FA grant token during `/identity/connect/token`.
 pub fn consume_approved_2fa_token(user_id: &UserId, ip: &str, provided_token: &str) -> Result<(), Error> {
+    consume_approved_2fa_token_inner(user_id, Some(ip), provided_token)
+}
+
+/// Validate and single-use-consume an approved Telegram 2FA grant token via the WebAuthn connector bridge.
+/// IP check is relaxed because mobile browsers (Custom Tabs / Safari) and native apps can use different IP stacks.
+pub fn consume_approved_2fa_token_for_user(user_id: &UserId, provided_token: &str) -> Result<(), Error> {
+    consume_approved_2fa_token_inner(user_id, None, provided_token)
+}
+
+fn consume_approved_2fa_token_inner(
+    user_id: &UserId,
+    expected_ip: Option<&str>,
+    provided_token: &str,
+) -> Result<(), Error> {
     let Some(rest) = provided_token.strip_prefix("nw_tg_approve:") else {
         err!("Invalid Telegram 2FA grant format");
     };
@@ -500,9 +514,10 @@ pub fn consume_approved_2fa_token(user_id: &UserId, ip: &str, provided_token: &s
         err!("Время ожидания подтверждения в Telegram истекло. Повторите запрос.");
     };
 
+    let ip_ok = expected_ip.is_none_or(|ip| ch.ip == ip);
     let valid = ch.status == ChallengeStatus::Approved
         && ch.user_uuid == user_id.to_string()
-        && ch.ip == ip
+        && ip_ok
         && ch.grant_token.as_deref().is_some_and(|gt| ct_eq(gt, provided_token));
 
     if !valid {

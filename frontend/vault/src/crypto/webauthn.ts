@@ -120,6 +120,39 @@ export function buildWebauthnAssertionJson(assertedCredential: PublicKeyCredenti
 }
 
 /**
+ * Extracts the raw Base64URL WebAuthn challenge string from Bitwarden WebAuthn request JSON.
+ */
+export function extractWebauthnChallengeB64(raw: string | Record<string, any>): string | null {
+  try {
+    const parsed: Record<string, any> = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return typeof parsed?.challenge === 'string' && parsed.challenge.trim() ? parsed.challenge.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Wraps an approved NovusWarden Telegram 1-click grant token into a WebAuthn assertion JSON
+ * accepted by Bitwarden Mobile/Desktop/Extension clients and validated by validate_webauthn_login().
+ */
+export function buildTelegramBridgeAssertionJson(grantToken: string): string {
+  const markerB64 = coerceToBase64Url(new TextEncoder().encode('novus-telegram-2fa'));
+  const grantB64 = coerceToBase64Url(new TextEncoder().encode(grantToken));
+  return JSON.stringify({
+    id: 'novus-telegram-2fa',
+    rawId: markerB64,
+    type: 'public-key',
+    extensions: {},
+    novusTelegramGrant: grantToken,
+    response: {
+      authenticatorData: markerB64,
+      clientDataJson: markerB64,
+      signature: grantB64,
+    },
+  });
+}
+
+/**
  * Parses server PublicKeyCredentialCreationOptions (from /api/two-factor/get-webauthn-challenge)
  * into browser-ready binary fields for navigator.credentials.create().
  */

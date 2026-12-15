@@ -3,7 +3,10 @@ use serde::Deserialize;
 
 use crate::{
     CONFIG,
-    api::{EmptyResult, JsonResult, core::two_factor::email::EmailTokenData},
+    api::{
+        EmptyResult, JsonResult,
+        core::two_factor::{email::EmailTokenData, webauthn},
+    },
     auth::{ClientIp, Headers},
     db::{
         DbConn,
@@ -21,6 +24,8 @@ pub fn routes() -> Vec<Route> {
         delete_telegram_link,
         post_telegram_2fa_challenge,
         post_telegram_2fa_poll,
+        post_telegram_webauthn_bridge_status,
+        post_telegram_webauthn_bridge_challenge,
         post_webpush_subscribe,
         delete_webpush_subscription,
         post_webpush_test,
@@ -209,6 +214,67 @@ fn post_telegram_2fa_poll(data: Json<Telegram2faPollRequest>, ip: ClientIp) -> J
     Ok(Json(json!({
         "status": status,
         "grantToken": grant_token,
+    })))
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct WebAuthnBridgeStatusRequest {
+    challenge: String,
+}
+
+#[post("/novus/telegram/2fa/webauthn-bridge/status", data = "<data>")]
+async fn post_telegram_webauthn_bridge_status(
+    data: Json<WebAuthnBridgeStatusRequest>,
+    ip: ClientIp,
+    conn: DbConn,
+) -> JsonResult {
+    crate::ratelimit::check_limit_unauthenticated(&ip.ip)?;
+    let challenge = data.into_inner().challenge;
+    let available = if let Some(user_id) = webauthn::lookup_webauthn_challenge_user(challenge.trim()) {
+        telegram::can_approve_login_for_user(&user_id)
+            && TwoFactor::find_by_user_and_type(&user_id, TwoFactorType::WebauthnLoginChallenge, &conn)
+                .await
+                .is_some()
+    } else {
+        false
+    };
+    Ok(Json(json!({ "telegramAvailable": available })))
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct WebAuthnBridgeChallengeRequest {
+    challenge: String,
+    device_name: Option<String>,
+}
+
+#[post("/novus/telegram/2fa/webauthn-bridge/challenge", data = "<data>")]
+async fn post_telegram_webauthn_bridge_challenge(
+    data: Json<WebAuthnBridgeChallengeRequest>,
+    ip: ClientIp,
+    conn: DbConn,
+) -> JsonResult {
+    crate::ratelimit::check_limit_login(&ip.ip)?;
+    let req = data.into_inner();
+    let Some(user_id) = webauthn::lookup_webauthn_challenge_user(req.challenge.trim()) else {
+        err!("Сессия WebAuthn не найдена или истекла. Повторите вход.");
+    };
+    if TwoFactor::find_by_user_and_type(&user_id, TwoFactorType::WebauthnLoginChallenge, &conn).await.is_none() {
+        err!("Сессия WebAuthn уже использована или истекла. Повторите вход.");
+    }
+
+    let dev_name =
+        req.device_name.as_deref().filter(|s| !s.trim().is_empty()).unwrap_or("Bitwarden Client (WebAuthn Bridge)");
+
+    let (challenge_id, poll_secret, pin_code) =
+        telegram::create_login_approval_challenge(&user_id, &ip.ip.to_string(), dev_name).await?;
+
+    Ok(Json(json!({
+        "challengeId": challenge_id,
+        "pollSecret": poll_secret,
+        "pinCode": pin_code,
+        "expiresInSeconds": 180,
     })))
 }
 

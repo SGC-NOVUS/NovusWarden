@@ -10,9 +10,11 @@ import {
   getQueryParam,
   base64DecodeUtf8,
   parseWebauthnRequestOptions,
+  extractWebauthnChallengeB64,
   buildWebauthnAssertionJson,
   formatWebauthnError,
 } from '../crypto/webauthn.ts';
+import { useTelegramWebAuthnBridge } from './useTelegramWebAuthnBridge.ts';
 import {
   Globe,
   Sun,
@@ -23,6 +25,7 @@ import {
   ShieldCheck,
   CheckCircle2,
   AlertCircle,
+  Send,
   X,
 } from 'lucide-vue-next';
 
@@ -130,6 +133,30 @@ const hasValidPayload = ref(false);
 let rawWebauthnJson: string | Record<string, any> | null = null;
 let parsedParamsDone = false;
 
+function submitAssertionResult(dataString: string) {
+  if (isVerified.value) return;
+  window.postMessage(
+    {
+      command: 'webAuthnResult',
+      data: dataString,
+      remember: rememberDevice.value,
+    },
+    '*'
+  );
+  isVerified.value = true;
+}
+
+const {
+  telegramAvailable,
+  telegramPending,
+  telegramPin,
+  telegramError,
+  checkAvailability: checkTelegramAvailability,
+  startApproval: startTelegramApproval,
+} = useTelegramWebAuthnBridge((assertionJson) => {
+  submitAssertionResult(assertionJson);
+});
+
 const themeIcon = computed(() => {
   if (themeStore.mode === 'dark') return Moon;
   if (themeStore.mode === 'light') return Sun;
@@ -190,6 +217,7 @@ function parseConnectorParameters() {
       rawWebauthnJson = decoded.data;
     }
     hasValidPayload.value = true;
+    void checkTelegramAvailability(extractWebauthnChallengeB64(rawWebauthnJson));
   } catch {
     errorMessage.value = copy.value.errParseData;
   }
@@ -232,18 +260,7 @@ async function handleReadSecurityKey() {
       throw new Error(copy.value.errParseData);
     }
 
-    const dataString = buildWebauthnAssertionJson(assertedCredential);
-    // Exact message contract expected by Bitwarden browser extension content script
-    window.postMessage(
-      {
-        command: 'webAuthnResult',
-        data: dataString,
-        remember: rememberDevice.value,
-      },
-      '*'
-    );
-
-    isVerified.value = true;
+    submitAssertionResult(buildWebauthnAssertionJson(assertedCredential));
   } catch (err) {
     errorMessage.value = formatWebauthnError(err, activeLocale.value);
   } finally {
@@ -330,9 +347,9 @@ onMounted(() => {
         </div>
 
         <!-- Error Banner -->
-        <div v-else-if="errorMessage" class="status-banner status-error" role="alert">
+        <div v-else-if="errorMessage || telegramError" class="status-banner status-error" role="alert">
           <AlertCircle class="w-5 h-5 shrink-0 text-rose-400 mt-0.5" />
-          <span class="text-left leading-relaxed">{{ errorMessage }}</span>
+          <span class="text-left leading-relaxed">{{ errorMessage || telegramError }}</span>
         </div>
 
         <!-- Remember Device Panel -->
@@ -359,7 +376,7 @@ onMounted(() => {
           id="webauthn-button"
           type="button"
           class="action-btn-primary"
-          :disabled="isVerified || isReading || !hasValidPayload"
+          :disabled="isVerified || isReading || telegramPending || !hasValidPayload"
           @click="handleReadSecurityKey"
         >
           <span v-if="isReading" class="flex items-center gap-2">
@@ -375,6 +392,26 @@ onMounted(() => {
             <span>{{ copy.readButton }}</span>
           </span>
         </button>
+
+        <!-- Telegram 1-Click 2FA Bridge -->
+        <div v-if="telegramAvailable && !isVerified" class="w-full mt-3 pt-3 border-t border-slate-700/50">
+          <div
+            v-if="telegramPending"
+            class="mb-2.5 p-2.5 rounded-xl bg-sky-500/10 border border-sky-400/30 text-xs text-sky-200 text-center"
+          >
+            Откройте Telegram и нажмите <strong>✅ Подтвердить</strong>
+            <span v-if="telegramPin"> (PIN: <strong class="font-mono text-white">{{ telegramPin }}</strong>)</span>
+          </div>
+          <button
+            type="button"
+            class="cyber-btn-secondary w-full h-10! text-xs! gap-2"
+            :disabled="isReading || telegramPending || !hasValidPayload"
+            @click="startTelegramApproval('Bitwarden Extension / Desktop')"
+          >
+            <Send class="w-3.5 h-3.5 text-sky-400" />
+            <span>{{ telegramPending ? 'Ожидаем подтверждения в Telegram...' : 'Подтвердить через Telegram (1 клик)' }}</span>
+          </button>
+        </div>
 
         <!-- Convenience Close Tab button after successful verification -->
         <button

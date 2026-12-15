@@ -6,11 +6,13 @@ import {
   getQueryParam,
   base64DecodeUtf8,
   parseWebauthnRequestOptions,
+  extractWebauthnChallengeB64,
   buildWebauthnAssertionJson,
   resolveWebauthnCallbackUri,
   formatWebauthnError,
 } from '../crypto/webauthn.ts';
-import { KeyRound, Fingerprint, CheckCircle2, AlertCircle, ShieldCheck, ArrowUpRight } from 'lucide-vue-next';
+import { useTelegramWebAuthnBridge } from './useTelegramWebAuthnBridge.ts';
+import { KeyRound, Fingerprint, CheckCircle2, AlertCircle, ShieldCheck, ArrowUpRight, Send } from 'lucide-vue-next';
 
 const themeStore = useThemeStore();
 const { locale } = useI18n();
@@ -26,6 +28,24 @@ const hasPayload = ref(false);
 let parsedObj: PublicKeyCredentialRequestOptions | null = null;
 let callbackUri: string | null = null;
 
+function completeWithAssertionJson(dataString: string) {
+  if (!callbackUri) return;
+  const uri = `${callbackUri}?data=${encodeURIComponent(dataString)}`;
+  returnUri.value = uri;
+  document.location.replace(uri);
+}
+
+const {
+  telegramAvailable,
+  telegramPending,
+  telegramPin,
+  telegramError,
+  checkAvailability: checkTelegramAvailability,
+  startApproval: startTelegramApproval,
+} = useTelegramWebAuthnBridge((assertionJson) => {
+  completeWithAssertionJson(assertionJson);
+});
+
 const brandBannerSrc = computed(() =>
   themeStore.isDark
     ? '/vw_static/novuswarden_banner_black_trans.webp'
@@ -40,9 +60,11 @@ function parseParams() {
   }
 
   const version = getQueryParam('v');
+  let rawChallenge: string | null = null;
   try {
     if (version === '1') {
       const jsonStr = base64DecodeUtf8(rawData, true);
+      rawChallenge = extractWebauthnChallengeB64(jsonStr);
       parsedObj = parseWebauthnRequestOptions(jsonStr);
       const h = getQueryParam('headerText');
       const b = getQueryParam('btnText');
@@ -54,12 +76,14 @@ function parseParams() {
     } else {
       const dataObj = JSON.parse(base64DecodeUtf8(rawData, true));
       callbackUri = resolveWebauthnCallbackUri(dataObj) || 'bitwarden://webauthn-callback';
+      rawChallenge = extractWebauthnChallengeB64(dataObj.data);
       parsedObj = parseWebauthnRequestOptions(dataObj.data);
       if (dataObj.headerText) headerText.value = decodeURI(dataObj.headerText);
       if (dataObj.btnText) btnText.value = decodeURI(dataObj.btnText);
       if (dataObj.btnReturnText) btnReturnText.value = decodeURI(dataObj.btnReturnText);
     }
     hasPayload.value = true;
+    void checkTelegramAvailability(rawChallenge);
   } catch {
     errorMessage.value = 'Не удалось разобрать параметры вызова WebAuthn.';
   }
@@ -81,10 +105,7 @@ async function handleAction() {
   try {
     const cred = (await navigator.credentials.get({ publicKey: parsedObj })) as PublicKeyCredential | null;
     if (!cred) throw new Error('Пустой ответ от ключа безопасности');
-    const dataString = buildWebauthnAssertionJson(cred);
-    const uri = `${callbackUri}?data=${encodeURIComponent(dataString)}`;
-    returnUri.value = uri;
-    document.location.replace(uri);
+    completeWithAssertionJson(buildWebauthnAssertionJson(cred));
   } catch (err) {
     errorMessage.value = formatWebauthnError(err, locale.value);
     if (callbackUri) {
@@ -121,22 +142,41 @@ onMounted(parseParams);
           {{ headerText }}
         </h1>
 
-        <div v-if="errorMessage" class="err-box" role="alert">
+        <div v-if="errorMessage || telegramError" class="err-box" role="alert">
           <AlertCircle class="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
-          <span class="text-left">{{ errorMessage }}</span>
+          <span class="text-left">{{ errorMessage || telegramError }}</span>
         </div>
 
         <button
           id="webauthn-button"
           type="button"
           class="cyber-btn-primary w-full h-11! text-sm!"
-          :disabled="isReading || (!hasPayload && !returnUri)"
+          :disabled="isReading || telegramPending || (!hasPayload && !returnUri)"
           @click="handleAction"
         >
           <ArrowUpRight v-if="returnUri" class="w-4 h-4" />
           <KeyRound v-else class="w-4 h-4" />
           <span>{{ returnUri ? btnReturnText : isReading ? 'Ожидание ключа...' : btnText }}</span>
         </button>
+
+        <div v-if="telegramAvailable && !returnUri" class="w-full mt-3 pt-3 border-t border-slate-700/50">
+          <div
+            v-if="telegramPending"
+            class="mb-2.5 p-2.5 rounded-xl bg-sky-500/10 border border-sky-400/30 text-xs text-sky-200"
+          >
+            Откройте Telegram и нажмите <strong>✅ Подтвердить</strong>
+            <span v-if="telegramPin"> (PIN: <strong class="font-mono text-white">{{ telegramPin }}</strong>)</span>
+          </div>
+          <button
+            type="button"
+            class="cyber-btn-secondary w-full h-10! text-xs! gap-2"
+            :disabled="isReading || telegramPending || !hasPayload"
+            @click="startTelegramApproval('Bitwarden Mobile')"
+          >
+            <Send class="w-3.5 h-3.5 text-sky-400" />
+            <span>{{ telegramPending ? 'Ожидаем подтверждения в Telegram...' : 'Подтвердить через Telegram (1 клик)' }}</span>
+          </button>
+        </div>
       </div>
     </main>
 

@@ -1,4 +1,9 @@
-use std::{collections::HashSet, str::FromStr, sync::LazyLock, time::Duration};
+use std::{
+    collections::{HashMap, HashSet},
+    str::FromStr,
+    sync::{LazyLock, Mutex},
+    time::{Duration, Instant},
+};
 
 use rocket::{Route, serde::json::Json};
 use serde_json::Value;
@@ -31,6 +36,32 @@ use crate::{
     },
     error::Error,
 };
+
+static WEBAUTHN_CHALLENGE_USERS: LazyLock<Mutex<HashMap<String, (UserId, Instant)>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
+
+fn purge_expired_challenges(map: &mut HashMap<String, (UserId, Instant)>) {
+    let now = Instant::now();
+    map.retain(|_, (_, exp)| *exp > now);
+}
+
+pub fn register_webauthn_challenge(challenge_b64: String, user_id: UserId) {
+    let mut map = WEBAUTHN_CHALLENGE_USERS.lock().unwrap();
+    purge_expired_challenges(&mut map);
+    map.insert(challenge_b64, (user_id, Instant::now() + Duration::from_secs(300)));
+}
+
+pub fn lookup_webauthn_challenge_user(challenge_b64: &str) -> Option<UserId> {
+    let mut map = WEBAUTHN_CHALLENGE_USERS.lock().unwrap();
+    purge_expired_challenges(&mut map);
+    map.get(challenge_b64).map(|(uid, _)| uid.clone())
+}
+
+fn clear_user_webauthn_challenges(user_id: &UserId) {
+    let mut map = WEBAUTHN_CHALLENGE_USERS.lock().unwrap();
+    purge_expired_challenges(&mut map);
+    map.retain(|_, (uid, _)| uid != user_id);
+}
 
 static WEBAUTHN: LazyLock<Webauthn> = LazyLock::new(|| {
     let domain = CONFIG.domain();
@@ -458,8 +489,13 @@ pub async fn generate_webauthn_login(user_id: &UserId, conn: &DbConn) -> JsonRes
         .save(conn)
         .await?;
 
+    let pk_value = serde_json::to_value(response.public_key)?;
+    if let Some(challenge_b64) = pk_value.get("challenge").and_then(Value::as_str) {
+        register_webauthn_challenge(challenge_b64.to_owned(), user_id.clone());
+    }
+
     // Return challenge to the clients
-    Ok(Json(serde_json::to_value(response.public_key)?))
+    Ok(Json(pk_value))
 }
 
 pub async fn validate_webauthn_login(user_id: &UserId, response: &str, conn: &DbConn) -> EmptyResult {
@@ -470,6 +506,7 @@ pub async fn validate_webauthn_login(user_id: &UserId, response: &str, conn: &Db
         tf.delete(conn).await?;
         state
     } else {
+        clear_user_webauthn_challenges(user_id);
         err!(
             "Can't recover login challenge",
             ErrorEvent {
@@ -477,6 +514,25 @@ pub async fn validate_webauthn_login(user_id: &UserId, response: &str, conn: &Db
             }
         )
     };
+
+    clear_user_webauthn_challenges(user_id);
+
+    // Support NovusWarden Telegram 1-click approval bridge from WebAuthn connectors
+    // (Bitwarden Mobile, Desktop, and Browser Extensions) without altering native client protocols.
+    if let Ok(raw_val) = serde_json::from_str::<Value>(response)
+        && raw_val.get("id").and_then(Value::as_str) == Some("novus-telegram-2fa")
+        && let Some(grant_token) = raw_val.get("novusTelegramGrant").and_then(Value::as_str)
+    {
+        if let Err(e) = crate::telegram::consume_approved_2fa_token_for_user(user_id, grant_token) {
+            err!(
+                e.message().to_owned(),
+                ErrorEvent {
+                    event: EventType::UserFailedLogIn2fa
+                }
+            );
+        }
+        return Ok(());
+    }
 
     let rsp: PublicKeyCredentialCopy = serde_json::from_str(response)?;
     let rsp: PublicKeyCredential = rsp.into();

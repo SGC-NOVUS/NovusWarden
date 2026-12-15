@@ -9,6 +9,8 @@ import {
   coerceToBase64Url,
   parseWebauthnRequestOptions,
   parseWebauthnCreationOptions,
+  extractWebauthnChallengeB64,
+  buildTelegramBridgeAssertionJson,
   formatWebauthnError,
 } from '@vault/crypto/webauthn.ts';
 import { normalizeSupportedLocale, setLocale, t } from '@shared/i18n.ts';
@@ -140,6 +142,19 @@ describe('WebAuthn Protocol Utilities', () => {
     expect(formatWebauthnError(err, 'ru')).toContain('отменена');
     expect(formatWebauthnError(err, 'uk')).toContain('скасовано');
     expect(formatWebauthnError(err, 'en')).toContain('cancelled');
+  });
+
+  it('extracts challenge and builds valid Telegram WebAuthn bridge payload', () => {
+    expect(extractWebauthnChallengeB64(JSON.stringify({ challenge: 'AQIDBA' }))).toBe('AQIDBA');
+    expect(extractWebauthnChallengeB64('invalid-json')).toBeNull();
+
+    const jsonStr = buildTelegramBridgeAssertionJson('nw_tg_approve:cid:sec');
+    const parsed = JSON.parse(jsonStr);
+    expect(parsed.id).toBe('novus-telegram-2fa');
+    expect(parsed.type).toBe('public-key');
+    expect(parsed.novusTelegramGrant).toBe('nw_tg_approve:cid:sec');
+    expect(parsed.response.authenticatorData).toBeTruthy();
+    expect(parsed.response.signature).toBeTruthy();
   });
 });
 
