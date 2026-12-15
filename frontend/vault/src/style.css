@@ -289,10 +289,13 @@ html.light .text-slate-400 {
 html.light .text-slate-500 {
   color: #64748b !important;
 }
+html.light .text-sky-200,
 html.light .text-sky-300,
 html.light .text-sky-400 {
   color: #0369a1 !important;
 }
+html.light .text-emerald-200,
+html.light .text-emerald-200\/80,
 html.light .text-emerald-300,
 html.light .text-emerald-400 {
   color: #047857 !important;
@@ -302,6 +305,7 @@ html.light .text-amber-300,
 html.light .text-amber-400 {
   color: #b45309 !important;
 }
+html.light .text-rose-200,
 html.light .text-rose-300,
 html.light .text-rose-400 {
   color: #be123c !important;

@@ -455,17 +455,17 @@ async function handleLogin() {
               </div>
             </div>
 
-            <div v-if="authStore.pendingTwoFactor?.telegram2faAvailable" class="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30 space-y-2 mb-1">
+            <div v-if="authStore.pendingTwoFactor?.telegram2faAvailable" class="p-3 rounded-xl bg-sky-50 border border-sky-200 dark:bg-sky-500/10 dark:border-sky-500/30 space-y-2 mb-1">
               <div class="flex items-center justify-between gap-2">
-                <div class="text-xs font-semibold text-sky-300 flex items-center gap-1.5">
-                  <Send class="w-3.5 h-3.5 text-sky-400" />
+                <div class="text-xs font-semibold text-sky-800 dark:text-sky-300 flex items-center gap-1.5">
+                  <Send class="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
                   <span>Telegram Guard • Вход в 1 клик</span>
                 </div>
-                <span v-if="tgApprovalStatus === 'waiting' && tgApprovalPin" class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 font-mono text-xs font-bold text-sky-200">
+                <span v-if="tgApprovalStatus === 'waiting' && tgApprovalPin" class="px-2 py-0.5 rounded bg-sky-100 border border-sky-300 font-mono text-xs font-bold text-sky-950 dark:bg-sky-500/20 dark:border-sky-400/40 dark:text-sky-200">
                   Пин: {{ tgApprovalPin }}
                 </span>
               </div>
-              <p v-if="tgApprovalStatus === 'waiting'" class="text-[11.5px] text-slate-300 leading-snug m-0">
+              <p v-if="tgApprovalStatus === 'waiting'" class="text-[11.5px] text-slate-700 dark:text-slate-300 leading-snug m-0">
                 Нажмите <strong>«✅ Подтвердить ({{ tgApprovalPin }})»</strong> в чате Telegram-бота — вход выполнится автоматически.
               </p>
               <button
@@ -637,7 +637,7 @@ async function handleLogin() {
 
     <!-- Localized Footer -->
     <footer class="app-footer">
-      <div class="footer-title">NovusWarden Web 2026.7.0</div>
+      <div class="footer-title">NovusWarden Web 2026.11.3</div>
       <div class="footer-powered">
         Работает на платформе SGC-NOVUS<br />
         System Generations Core Novus

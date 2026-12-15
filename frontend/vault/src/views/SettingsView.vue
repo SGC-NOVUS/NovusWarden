@@ -785,8 +785,8 @@ function exportVaultJson() {
     folders: vaultStore.folders,
     items: vaultStore.ciphers,
     exportDate: new Date().toISOString(),
-    generator: 'NovusWarden Web 2026.7.0',
-    version: '2026.7.0',
+    generator: 'NovusWarden Web 2026.11.3',
+    version: '2026.11.3',
   };
 
   const blob = new Blob([JSON.stringify(exportData, null, 2)], {

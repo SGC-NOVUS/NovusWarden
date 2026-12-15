@@ -363,7 +363,7 @@ async function handleRegister() {
 
     <!-- Localized Footer -->
     <footer class="app-footer">
-      <div class="footer-title">NovusWarden Web 2026.7.0</div>
+      <div class="footer-title">NovusWarden Web 2026.11.3</div>
       <div class="footer-powered">
         Работает на платформе SGC-NOVUS<br />
         System Generations Core Novus

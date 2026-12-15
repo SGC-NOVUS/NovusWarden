@@ -159,13 +159,13 @@ onMounted(parseParams);
           <span>{{ returnUri ? btnReturnText : isReading ? 'Ожидание ключа...' : btnText }}</span>
         </button>
 
-        <div v-if="telegramAvailable && !returnUri" class="w-full mt-3 pt-3 border-t border-slate-700/50">
+        <div v-if="telegramAvailable && !returnUri" class="w-full mt-3 pt-3 border-t border-slate-200 dark:border-slate-700/50">
           <div
             v-if="telegramPending"
-            class="mb-2.5 p-2.5 rounded-xl bg-sky-500/10 border border-sky-400/30 text-xs text-sky-200"
+            class="mb-2.5 p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 dark:bg-sky-500/10 dark:border-sky-400/30 dark:text-sky-200"
           >
             Откройте Telegram и нажмите <strong>✅ Подтвердить</strong>
-            <span v-if="telegramPin"> (PIN: <strong class="font-mono text-white">{{ telegramPin }}</strong>)</span>
+            <span v-if="telegramPin"> (PIN: <strong class="font-mono text-sky-950 dark:text-white">{{ telegramPin }}</strong>)</span>
           </div>
           <button
             type="button"
@@ -234,5 +234,9 @@ onMounted(parseParams);
   color: #fda4af;
   font-size: 12px;
   margin-bottom: 14px;
+}
+:global(html.light) .err-box {
+  background: rgba(225, 29, 72, 0.08);
+  color: #9f1239;
 }
 </style>

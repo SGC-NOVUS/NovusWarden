@@ -335,12 +335,12 @@ onMounted(() => {
 
         <!-- Success Banner -->
         <div v-if="isVerified" class="status-banner status-success" role="status">
-          <CheckCircle2 class="w-5 h-5 shrink-0 text-emerald-400 mt-0.5" />
+          <CheckCircle2 class="w-5 h-5 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
           <div class="text-left">
-            <div class="font-semibold text-emerald-300 text-[13px] leading-snug">
+            <div class="font-semibold text-emerald-800 dark:text-emerald-300 text-[13px] leading-snug">
               {{ copy.successTitle }}
             </div>
-            <div class="text-[12px] text-emerald-200/80 mt-0.5 leading-relaxed">
+            <div class="text-[12px] text-emerald-700 dark:text-emerald-200/90 mt-0.5 leading-relaxed">
               {{ copy.successBody }}
             </div>
           </div>
@@ -348,7 +348,7 @@ onMounted(() => {
 
         <!-- Error Banner -->
         <div v-else-if="errorMessage || telegramError" class="status-banner status-error" role="alert">
-          <AlertCircle class="w-5 h-5 shrink-0 text-rose-400 mt-0.5" />
+          <AlertCircle class="w-5 h-5 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
           <span class="text-left leading-relaxed">{{ errorMessage || telegramError }}</span>
         </div>
 
@@ -394,13 +394,13 @@ onMounted(() => {
         </button>
 
         <!-- Telegram 1-Click 2FA Bridge -->
-        <div v-if="telegramAvailable && !isVerified" class="w-full mt-3 pt-3 border-t border-slate-700/50">
+        <div v-if="telegramAvailable && !isVerified" class="w-full mt-3 pt-3 border-t border-slate-200 dark:border-slate-700/50">
           <div
             v-if="telegramPending"
-            class="mb-2.5 p-2.5 rounded-xl bg-sky-500/10 border border-sky-400/30 text-xs text-sky-200 text-center"
+            class="mb-2.5 p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 dark:bg-sky-500/10 dark:border-sky-400/30 dark:text-sky-200 text-center"
           >
             Откройте Telegram и нажмите <strong>✅ Подтвердить</strong>
-            <span v-if="telegramPin"> (PIN: <strong class="font-mono text-white">{{ telegramPin }}</strong>)</span>
+            <span v-if="telegramPin"> (PIN: <strong class="font-mono text-sky-950 dark:text-white">{{ telegramPin }}</strong>)</span>
           </div>
           <button
             type="button"
@@ -428,7 +428,7 @@ onMounted(() => {
 
     <!-- Footer matching LoginView -->
     <footer class="app-footer">
-      <div class="footer-title">NovusWarden Web 2026.7.0</div>
+      <div class="footer-title">NovusWarden Web 2026.11.3</div>
       <div class="footer-powered">
         {{ copy.footerPowered1 }}<br />
         {{ copy.footerPowered2 }}
@@ -705,14 +705,6 @@ onMounted(() => {
 :global(html.light) .status-success {
   background: rgba(16, 185, 129, 0.1);
   color: #065f46;
-}
-
-:global(html.light) .status-success .text-emerald-300 {
-  color: #047857 !important;
-}
-
-:global(html.light) .status-success .text-emerald-200\/80 {
-  color: #065f46 !important;
 }
 
 :global(html.light) .status-error {

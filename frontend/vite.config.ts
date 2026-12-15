@@ -60,7 +60,7 @@ export default defineConfig(({ mode }) => {
         if (isVaultBuild) {
           fs.writeFileSync(
             resolve(outDir, 'vw-version.json'),
-            JSON.stringify({ version: '2026.11.0' }, null, 2) + '\n',
+            JSON.stringify({ version: '2026.11.3' }, null, 2) + '\n',
             'utf-8'
           );
         }
