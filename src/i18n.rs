@@ -270,10 +270,6 @@ pub fn tr_lookup(locale: &str, key: &str) -> Option<&'static str> {
 }
 
 fn tr_builtin(locale: &str, key: &str, en_fallback: &'static str, ru_fallback: &'static str) -> &'static str {
-    if !key_is_locale_scoped(key) {
-        return lookup_en(&BUILTIN_LOCALE_CATALOG, key).unwrap_or(en_fallback);
-    }
-
     for candidate in locale_candidates(locale) {
         if let Some(value) = BUILTIN_LOCALE_CATALOG.get(&candidate).and_then(|m| m.get(key)) {
             return value.as_str();
