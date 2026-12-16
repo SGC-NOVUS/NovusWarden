@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '../stores/auth.ts';
 import { useThemeStore } from '../stores/theme.ts';
+import { api } from '../api/client.ts';
 import { evaluatePasswordStrength, PasswordScore } from '../crypto/generator.ts';
 import { useI18n, LOCALE_OPTIONS, type SupportedLocale } from '@shared/i18n.ts';
 import {
@@ -40,6 +41,14 @@ const showPassword = ref(false);
 const isSubmitting = ref(false);
 const errorMessage = ref('');
 const verificationSent = ref(false);
+const passwordHintsAllowed = ref(true);
+
+onMounted(async () => {
+  const cfg = await api.getServerConfig();
+  if (cfg?.settings && typeof cfg.settings.passwordHintsAllowed === 'boolean') {
+    passwordHintsAllowed.value = cfg.settings.passwordHintsAllowed;
+  }
+});
 
 const themeIcon = computed(() => {
   if (themeStore.mode === 'dark') return Moon;
@@ -101,7 +110,7 @@ async function handleRegister() {
       email.value,
       name.value,
       password.value,
-      passwordHint.value,
+      passwordHintsAllowed.value ? passwordHint.value : undefined,
       1, // Enforced Argon2id (strongest KDF)
       verificationToken.value || undefined,
       selectedCulture.value
@@ -285,7 +294,7 @@ async function handleRegister() {
           </div>
 
           <!-- Language & Password Hint -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid gap-3" :class="passwordHintsAllowed ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'">
             <div class="field-group">
               <label for="reg-lang" class="field-label">{{ t('auth.languageLabel') }}</label>
               <div class="input-wrap">
@@ -306,7 +315,7 @@ async function handleRegister() {
               </p>
             </div>
 
-            <div class="field-group">
+            <div v-if="passwordHintsAllowed" class="field-group">
               <label for="reg-hint" class="field-label">{{ t('auth.passwordHintLabel') }}</label>
               <div class="input-wrap">
                 <HelpCircle class="input-icon" />

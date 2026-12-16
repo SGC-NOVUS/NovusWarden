@@ -230,7 +230,7 @@ fn config() -> Json<Value> {
         // Version history:
         // - Individual cipher key encryption: 2024.2.0
         // - Mobile app support for MasterPasswordUnlockData: 2025.8.0
-        "version": "2026.6.0",
+        "version": "2026.11.3",
         "gitHash": option_env!("GIT_REV"),
         "server": {
                     "name": "NovusWarden Community Edition",
@@ -242,6 +242,7 @@ fn config() -> Json<Value> {
             // (post-login welcome dialogs, extension install prompts, setup extension redirects, and premium upsell modals) should be suppressed
             "suppressOnboardingInterstitials": CONFIG.client_suppress_onboarding(),
             "enableEmailVerification": CONFIG.mail_enabled(),
+            "passwordHintsAllowed": CONFIG.password_hints_allowed(),
         },
         "environment": {
           "vault": domain,
