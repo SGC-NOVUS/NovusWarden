@@ -11,14 +11,6 @@ static LOCALE_CATALOG: LazyLock<LocaleCatalog> = LazyLock::new(load_locale_catal
 static BUILTIN_LOCALE_CATALOG: LazyLock<LocaleCatalog> = LazyLock::new(load_builtin_catalog);
 static BUILTIN_LOCALES_DIR: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/src/static/locales");
 
-fn key_is_locale_scoped(key: &str) -> bool {
-    key.starts_with("admin.") || key.starts_with("tpl.")
-}
-
-fn lookup_en<'a>(catalog: &'a LocaleCatalog, key: &str) -> Option<&'a str> {
-    catalog.get("en").and_then(|m| m.get(key)).map(String::as_str)
-}
-
 pub fn normalize_locale(raw: &str) -> String {
     let normalized = raw.trim().replace('_', "-").to_ascii_lowercase();
     if normalized.is_empty() {
@@ -254,10 +246,6 @@ fn load_locale_catalog() -> LocaleCatalog {
 }
 
 fn tr(locale: &str, key: &str, en_fallback: &'static str, ru_fallback: &'static str) -> &'static str {
-    if !key_is_locale_scoped(key) {
-        return lookup_en(&LOCALE_CATALOG, key).unwrap_or(en_fallback);
-    }
-
     for candidate in locale_candidates(locale) {
         if let Some(value) = LOCALE_CATALOG.get(&candidate).and_then(|m| m.get(key)) {
             return value.as_str();
@@ -1143,6 +1131,24 @@ localized_msg!(
     "accounts.password_hint_is",
     "Your password hint is: {}",
     "Ваша подсказка пароля: {}"
+);
+localized_msg!(
+    accounts_expired_verification_link,
+    "accounts.expired_verification_link",
+    "Expired link. Please restart registration or try logging in. You may already have an account.",
+    "Срок действия ссылки истёк. Начните регистрацию заново или попробуйте войти — возможно, аккаунт уже создан."
+);
+localized_msg!(
+    accounts_invalid_device_identifier,
+    "accounts.invalid_device_identifier",
+    "Invalid device identifier.",
+    "Некорректный идентификатор устройства."
+);
+localized_msg!(
+    accounts_invalid_auth_request_type,
+    "accounts.invalid_auth_request_type",
+    "Invalid AuthRequestType. Expected AdminApproval.",
+    "Некорректный AuthRequestType. Ожидался AdminApproval."
 );
 localized_msg!(
     accounts_auth_request_not_found,

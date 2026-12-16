@@ -112,6 +112,7 @@ impl KDFData {
 #[serde(rename_all = "camelCase")]
 pub struct RegisterData {
     email: String,
+    name: Option<String>,
 
     #[serde(flatten)]
     compat: RegisterDataCompat,
@@ -287,7 +288,7 @@ pub async fn register(data: Json<RegisterData>, conn: DbConn, locale: &str) -> J
         .map(crate::i18n::normalize_locale);
     let locale = preferred_locale.as_deref().unwrap_or(locale);
 
-    let mut name = None;
+    let mut name = data.name.as_deref().map(str::trim).filter(|s| !s.is_empty()).map(str::to_owned);
     let mut pending_emergency_access = None;
 
     if data.unprocessable() {
@@ -309,8 +310,10 @@ pub async fn register(data: Json<RegisterData>, conn: DbConn, locale: &str) -> J
                 err!(crate::i18n::accounts_email_verification_token_mismatch(locale));
             }
 
-            // During this call we don't get the name, so extract it from the claims
-            name = claims.name;
+            // Prefer name provided during step 2 (finish), fall back to claims.name from step 1.
+            if name.is_none() {
+                name = claims.name;
+            }
             claims.verified
         }
         // Emergency access registration
@@ -1744,7 +1747,7 @@ async fn resend_new_device_otp(
     if let Some(device_id) = device_header.0.as_ref()
         && device_id.to_string().len() > 50
     {
-        err!("Invalid device identifier.");
+        err!(crate::i18n::accounts_invalid_device_identifier(&client_headers.locale));
     }
 
     let data = data.into_inner();
@@ -1877,7 +1880,7 @@ async fn post_auth_admin_request(
     let data = data.into_inner();
     // AuthRequestType.AdminApproval = 2
     if data.req_type != Some(2) {
-        err!("Invalid AuthRequestType. Expected AdminApproval.");
+        err!(crate::i18n::accounts_invalid_auth_request_type(&client_headers.locale));
     }
     create_auth_request_inner(data, client_headers, &conn, nt).await
 }

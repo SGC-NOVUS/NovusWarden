@@ -1236,6 +1236,7 @@ async fn register_verification_email(
 #[post("/accounts/register/verification-email-clicked", data = "<data>")]
 async fn register_verification_email_clicked(
     data: Json<RegisterVerificationEmailClickedData>,
+    locale: RequestLocale,
     conn: DbConn,
 ) -> EmptyResult {
     let data = data.into_inner();
@@ -1246,7 +1247,7 @@ async fn register_verification_email_clicked(
         .is_some_and(|user| !user.password_hash.is_empty() || user.private_key.is_some());
 
     if !token_valid || user_exists {
-        err!("Expired link. Please restart registration or try logging in. You may already have an account")
+        err!(crate::i18n::accounts_expired_verification_link(&locale.locale))
     }
 
     Ok(())

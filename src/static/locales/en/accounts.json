@@ -54,5 +54,8 @@
   "accounts.emergency_access_not_found_or_not_owned": "Emergency access doesn't exist or is not owned by the user",
   "accounts.reset_password_not_found": "Reset password doesn't exist",
   "accounts.send_not_found": "Send doesn't exist",
-  "accounts.cipher_not_found": "Cipher doesn't exist"
+  "accounts.cipher_not_found": "Cipher doesn't exist",
+  "accounts.expired_verification_link": "Expired link. Please restart registration or try logging in. You may already have an account.",
+  "accounts.invalid_device_identifier": "Invalid device identifier.",
+  "accounts.invalid_auth_request_type": "Invalid AuthRequestType. Expected AdminApproval."
 }

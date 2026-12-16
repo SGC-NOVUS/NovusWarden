@@ -467,6 +467,76 @@ class ApiClient {
   }
 
   /**
+   * Step 1 of registration: Request email verification link (204) or immediate registration token (200)
+   */
+  async sendRegisterVerificationEmail(
+    email: string,
+    name?: string,
+    culture?: string
+  ): Promise<{ needsEmailVerification: boolean; token?: string }> {
+    const acceptLanguage = getAcceptLanguageHeader();
+    const verifyRes = await fetch('/identity/accounts/register/send-verification-email', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Accept-Language': acceptLanguage,
+      },
+      body: JSON.stringify({
+        email: email.trim().toLowerCase(),
+        name,
+        culture,
+      }),
+    });
+
+    if (verifyRes.status === 204) {
+      return { needsEmailVerification: true };
+    }
+
+    if (!verifyRes.ok) {
+      let msg = 'Регистрация недоступна или не разрешена для данного email';
+      try {
+        const err = await verifyRes.json();
+        msg = err.ErrorModel?.Message || err.message || msg;
+      } catch {
+        // ignore
+      }
+      throw new Error(msg);
+    }
+
+    const token = await verifyRes.json();
+    return { needsEmailVerification: false, token };
+  }
+
+  /**
+   * Verify that an email-confirmation registration link is still valid
+   */
+  async verifyRegistrationLink(email: string, emailVerificationToken: string): Promise<void> {
+    const acceptLanguage = getAcceptLanguageHeader();
+    const res = await fetch('/identity/accounts/register/verification-email-clicked', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept-Language': acceptLanguage,
+      },
+      body: JSON.stringify({
+        email: email.trim().toLowerCase(),
+        emailVerificationToken,
+      }),
+    });
+    if (!res.ok) {
+      let msg = 'Срок действия ссылки истёк. Начните регистрацию заново.';
+      try {
+        const err = await res.json();
+        msg = err.ErrorModel?.Message || err.message || msg;
+      } catch {
+        // ignore
+      }
+      throw new Error(msg);
+    }
+  }
+
+  /**
    * Register new account (2-step Bitwarden/NovusWarden verification + finish flow)
    */
   async register(payload: {
@@ -490,36 +560,11 @@ class ApiClient {
     const acceptLanguage = getAcceptLanguageHeader();
 
     if (!verificationToken) {
-      const verifyRes = await fetch('/identity/accounts/register/send-verification-email', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Accept-Language': acceptLanguage,
-        },
-        body: JSON.stringify({
-          email: payload.email,
-          name: payload.name,
-          culture: payload.culture,
-        }),
-      });
-
-      if (verifyRes.status === 204) {
+      const step1 = await this.sendRegisterVerificationEmail(payload.email, payload.name, payload.culture);
+      if (step1.needsEmailVerification) {
         return { needsEmailVerification: true };
       }
-
-      if (!verifyRes.ok) {
-        let msg = 'Регистрация недоступна или не разрешена для данного email';
-        try {
-          const err = await verifyRes.json();
-          msg = err.ErrorModel?.Message || err.message || msg;
-        } catch {
-          // ignore
-        }
-        throw new Error(msg);
-      }
-
-      verificationToken = await verifyRes.json();
+      verificationToken = step1.token;
     }
 
     const res = await fetch('/identity/accounts/register/finish', {
@@ -530,6 +575,7 @@ class ApiClient {
       },
       body: JSON.stringify({
         email: payload.email,
+        name: payload.name,
         masterPasswordHash: payload.masterPasswordHash,
         masterPasswordHint: payload.masterPasswordHint,
         key: payload.key,

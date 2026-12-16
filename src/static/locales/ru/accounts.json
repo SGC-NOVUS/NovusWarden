@@ -54,5 +54,8 @@
   "accounts.emergency_access_not_found_or_not_owned": "Экстренный доступ не существует или не принадлежит пользователю",
   "accounts.reset_password_not_found": "Сброс пароля не существует",
   "accounts.send_not_found": "Отправка не существует",
-  "accounts.cipher_not_found": "Шифр не существует"
+  "accounts.cipher_not_found": "Шифр не существует",
+  "accounts.expired_verification_link": "Срок действия ссылки истёк. Начните регистрацию заново или попробуйте войти — возможно, аккаунт уже создан.",
+  "accounts.invalid_device_identifier": "Некорректный идентификатор устройства.",
+  "accounts.invalid_auth_request_type": "Некорректный AuthRequestType. Ожидался AdminApproval."
 }

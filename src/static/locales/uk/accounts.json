@@ -54,5 +54,8 @@
   "accounts.emergency_access_not_found_or_not_owned": "Екстрений доступ не існує або не належить користувачеві",
   "accounts.reset_password_not_found": "Скинути пароль не існує",
   "accounts.send_not_found": "Надіслати не існує",
-  "accounts.cipher_not_found": "Шифру не існує"
+  "accounts.cipher_not_found": "Шифру не існує",
+  "accounts.expired_verification_link": "Термін дії посилання минув. Почніть реєстрацію знову або спробуйте увійти — можливо, акаунт уже створено.",
+  "accounts.invalid_device_identifier": "Некоректний ідентифікатор пристрою.",
+  "accounts.invalid_auth_request_type": "Некоректний AuthRequestType. Очікувався AdminApproval."
 }
