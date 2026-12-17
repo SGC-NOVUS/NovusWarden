@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { toasts, dismissToast } from './dialogs.ts';
-import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from 'lucide-vue-next';
+import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from '@lucide/vue';
 </script>
 
 <template>

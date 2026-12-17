@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth.ts';
 import { useThemeStore } from '../stores/theme.ts';
 import { api } from '../api/client.ts';
-import { Building2, ShieldAlert, CheckCircle2, AlertCircle, LogIn, UserPlus } from 'lucide-vue-next';
+import { Building2, ShieldAlert, CheckCircle2, AlertCircle, LogIn, UserPlus } from '@lucide/vue';
 
 const route = useRoute();
 const router = useRouter();

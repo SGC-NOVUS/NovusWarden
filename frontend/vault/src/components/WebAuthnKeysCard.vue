@@ -10,7 +10,7 @@ import {
 } from '../crypto/webauthn.ts';
 import { useI18n } from '@shared/i18n.ts';
 import { confirmDialog, notifyToast } from '@shared/dialogs.ts';
-import { KeyRound, Plus, Trash2, ShieldCheck, Fingerprint, Lock } from 'lucide-vue-next';
+import { KeyRound, Plus, Trash2, ShieldCheck, Fingerprint, Lock } from '@lucide/vue';
 
 interface WebAuthnKeyItem {
   id: number;

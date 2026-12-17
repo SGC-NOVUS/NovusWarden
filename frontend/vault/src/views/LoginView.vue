@@ -28,7 +28,7 @@ import {
   LogOut,
   Send,
   RefreshCw,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 
 const router = useRouter();
 const route = useRoute();

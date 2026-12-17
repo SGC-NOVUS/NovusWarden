@@ -16,7 +16,7 @@ services:
       - WEB_VAULT_ENABLED=true
       - WEB_VAULT_VUE=true
       - DEFAULT_LOCALE=en
-      - WEBSOCKET_ENABLED=true
+      - ENABLE_WEBSOCKET=true
       - SIGNUPS_ALLOWED=false
       - INVITATIONS_ALLOWED=true
       - SHOW_PASSWORD_HINT=false

@@ -15,24 +15,24 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@lucide/vue": "^1.94.0",
     "@vue-email/compiler": "^0.8.14",
-    "@vueuse/core": "^12.0.0",
-    "hash-wasm": "^4.12.0",
-    "lucide-vue-next": "^0.468.0",
-    "pinia": "^2.3.1",
+    "@vueuse/core": "^15.1.0",
+    "hash-wasm": "^4.13.0",
+    "pinia": "^4.1.1",
     "qrcode": "^1.5.4",
-    "vue": "^3.5.13",
+    "vue": "^3.5.47",
     "vue-email": "^0.8.11",
-    "vue-router": "^4.5.0"
+    "vue-router": "^5.7.2"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.1.4",
-    "@types/node": "^22.10.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
     "@types/qrcode": "^1.5.6",
-    "@vitejs/plugin-vue": "^5.2.1",
-    "tailwindcss": "^4.1.4",
-    "typescript": "^5.7.2",
-    "vite": "^6.0.7",
-    "vitest": "^3.0.5"
+    "@vitejs/plugin-vue": "^6.1.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   }
 }

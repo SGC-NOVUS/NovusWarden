@@ -8,7 +8,7 @@ import {
   resolveConnectorPostMessageOrigin,
   resolveWebauthnCallbackUri,
 } from '../crypto/webauthn.ts';
-import { KeyRound } from 'lucide-vue-next';
+import { KeyRound } from '@lucide/vue';
 
 const buttonLabel = ref('Считать ключ безопасности');
 const isAwaiting = ref(false);
@@ -174,7 +174,7 @@ function start() {
 }
 
 function handleMessage(event: MessageEvent) {
-  if (parentOrigin && (!event.origin || event.origin !== parentOrigin)) {
+  if (!parentOrigin || !event.origin || event.origin !== parentOrigin) {
     return;
   }
   if (event.data === 'stop') {

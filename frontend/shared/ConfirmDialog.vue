@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted } from 'vue';
 import { activeDialog, resolveActiveDialog } from './dialogs.ts';
-import { AlertTriangle, ShieldQuestion, X } from 'lucide-vue-next';
+import { AlertTriangle, ShieldQuestion, X } from '@lucide/vue';
 
 const canConfirm = computed(() => {
   const dlg = activeDialog.value;

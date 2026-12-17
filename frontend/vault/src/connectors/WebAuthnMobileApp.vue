@@ -12,7 +12,7 @@ import {
   formatWebauthnError,
 } from '../crypto/webauthn.ts';
 import { useTelegramWebAuthnBridge } from './useTelegramWebAuthnBridge.ts';
-import { KeyRound, Fingerprint, CheckCircle2, AlertCircle, ShieldCheck, ArrowUpRight, Send } from 'lucide-vue-next';
+import { KeyRound, Fingerprint, CheckCircle2, AlertCircle, ShieldCheck, ArrowUpRight, Send } from '@lucide/vue';
 
 const themeStore = useThemeStore();
 const { locale } = useI18n();

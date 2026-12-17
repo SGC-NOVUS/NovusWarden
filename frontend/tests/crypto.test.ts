@@ -12,6 +12,9 @@ import {
   extractWebauthnChallengeB64,
   buildTelegramBridgeAssertionJson,
   formatWebauthnError,
+  isSafeWebauthnCallbackUri,
+  resolveWebauthnCallbackUri,
+  resolveConnectorPostMessageOrigin,
 } from '@vault/crypto/webauthn.ts';
 import { normalizeSupportedLocale, setLocale, t } from '@shared/i18n.ts';
 
@@ -155,6 +158,28 @@ describe('WebAuthn Protocol Utilities', () => {
     expect(parsed.novusTelegramGrant).toBe('nw_tg_approve:cid:sec');
     expect(parsed.response.authenticatorData).toBeTruthy();
     expect(parsed.response.signature).toBeTruthy();
+  });
+
+  it('validates WebAuthn callbackUri and postMessage parentOrigin strictly', () => {
+    expect(getQueryParam('a[b]', 'https://pass.sgcnovus.com/?a%5Bb%5D=ok')).toBeNull();
+    expect(getQueryParam('a[b]', 'https://pass.sgcnovus.com/?a[b]=ok')).toBe('ok');
+
+    expect(isSafeWebauthnCallbackUri('https://pass.sgcnovus.com/#/2fa')).toBe(true);
+    expect(isSafeWebauthnCallbackUri('http://localhost:8080/cb')).toBe(true);
+    expect(isSafeWebauthnCallbackUri('bitwarden://webauthn-callback')).toBe(true);
+    expect(isSafeWebauthnCallbackUri('javascript:alert(1)')).toBe(false);
+    expect(isSafeWebauthnCallbackUri('data:text/html,<script>alert(1)</script>')).toBe(false);
+    expect(isSafeWebauthnCallbackUri('http://evil.example/cb')).toBe(false);
+    expect(isSafeWebauthnCallbackUri('https://user:pass@pass.sgcnovus.com/cb')).toBe(false);
+
+    expect(resolveWebauthnCallbackUri({ callbackUri: 'javascript:alert(1)' })).toBeNull();
+    expect(resolveWebauthnCallbackUri({ callbackUri: 'bitwarden://webauthn-callback' })).toBe(
+      'bitwarden://webauthn-callback'
+    );
+
+    expect(resolveConnectorPostMessageOrigin('https://pass.sgcnovus.com/page')).toBe('https://pass.sgcnovus.com');
+    expect(resolveConnectorPostMessageOrigin('javascript:alert(1)')).toBeNull();
+    expect(resolveConnectorPostMessageOrigin('not-a-valid-url')).toBeNull();
   });
 });
 

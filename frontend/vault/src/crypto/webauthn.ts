@@ -8,7 +8,7 @@ export function getQueryParam(
   name: string,
   url = typeof window !== 'undefined' ? window.location.href : ''
 ): string | null {
-  const escaped = name.replace(/[[\]]/g, '\\$&');
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const regex = new RegExp('[?&]' + escaped + '(=([^&#]*)|&|#|$)');
   const results = regex.exec(url);
   if (!results) return null;
@@ -201,6 +201,14 @@ export function buildWebauthnAttestationPayload(createdCredential: PublicKeyCred
   };
 }
 
+const ALLOWED_POSTMESSAGE_PROTOCOLS = new Set([
+  'https:',
+  'http:',
+  'chrome-extension:',
+  'moz-extension:',
+  'safari-web-extension:',
+]);
+
 export function resolveConnectorPostMessageOrigin(parentUrl: string | null): string | null {
   if (!parentUrl) return null;
   try {
@@ -208,9 +216,12 @@ export function resolveConnectorPostMessageOrigin(parentUrl: string | null): str
     if (parsed.protocol === 'file:') {
       return parentUrl;
     }
-    return parsed.origin;
+    if (!ALLOWED_POSTMESSAGE_PROTOCOLS.has(parsed.protocol)) {
+      return null;
+    }
+    return parsed.origin && parsed.origin !== 'null' ? parsed.origin : null;
   } catch {
-    return parentUrl;
+    return null;
   }
 }
 
@@ -223,12 +234,41 @@ export function buildMobileDeeplinkUri(kind: 'duo' | 'webauthn'): string {
   return `bitwarden://${path}`;
 }
 
+const ALLOWED_CALLBACK_PROTOCOLS = new Set([
+  'https:',
+  'bitwarden:',
+  'novuswarden:',
+  'chrome-extension:',
+  'moz-extension:',
+  'safari-web-extension:',
+]);
+
+export function isSafeWebauthnCallbackUri(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    if (parsed.username || parsed.password) {
+      return false;
+    }
+    if (parsed.protocol === 'http:') {
+      return (
+        parsed.hostname === 'localhost' ||
+        parsed.hostname === '127.0.0.1' ||
+        parsed.hostname === '[::1]'
+      );
+    }
+    return ALLOWED_CALLBACK_PROTOCOLS.has(parsed.protocol);
+  } catch {
+    return false;
+  }
+}
+
 export function resolveWebauthnCallbackUri(dataObj: {
   callbackUri?: string;
   mobile?: boolean;
 }): string | null {
   if (typeof dataObj.callbackUri === 'string' && dataObj.callbackUri.trim()) {
-    return dataObj.callbackUri.trim();
+    const candidate = dataObj.callbackUri.trim();
+    return isSafeWebauthnCallbackUri(candidate) ? candidate : null;
   }
   if (dataObj.mobile) {
     return buildMobileDeeplinkUri('webauthn');

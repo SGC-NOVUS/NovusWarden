@@ -4,7 +4,7 @@ import { useAuthStore } from '../stores/auth.ts';
 import { api, getDeviceIdentifier } from '../api/client.ts';
 import { useI18n } from '@shared/i18n.ts';
 import { confirmDialog, notifyToast } from '@shared/dialogs.ts';
-import { Monitor, Smartphone, Globe, ShieldCheck, ShieldOff, RefreshCw } from 'lucide-vue-next';
+import { Monitor, Smartphone, Globe, ShieldCheck, ShieldOff, RefreshCw } from '@lucide/vue';
 
 interface DeviceItem {
   id: string;

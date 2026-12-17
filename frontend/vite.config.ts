@@ -5,40 +5,40 @@ import { resolve } from 'path';
 import fs from 'fs';
 
 const backendTarget = process.env.VITE_BACKEND_URL || 'http://127.0.0.1:8088';
-const overlayDir = resolve(__dirname, '../docker/web-vault-overlay');
-const staticDir = resolve(__dirname, '../src/static');
+const overlayDir = resolve(import.meta.dirname, '../docker/web-vault-overlay');
+const staticDir = resolve(import.meta.dirname, '../src/static');
 
 export default defineConfig(({ mode }) => {
   const isAdminBuild = mode === 'admin';
   const isVaultBuild = mode === 'vault';
 
   const outDir = isAdminBuild
-    ? resolve(__dirname, '../src/static/admin_ui')
+    ? resolve(import.meta.dirname, '../src/static/admin_ui')
     : isVaultBuild
-    ? resolve(__dirname, 'dist/vault')
-    : resolve(__dirname, 'dist');
+    ? resolve(import.meta.dirname, 'dist/vault')
+    : resolve(import.meta.dirname, 'dist');
 
   const vaultEntries = {
-    vault: resolve(__dirname, 'vault/index.html'),
-    'webauthn-fallback-connector': resolve(__dirname, 'vault/webauthn-fallback-connector.html'),
-    'webauthn-connector': resolve(__dirname, 'vault/webauthn-connector.html'),
-    'webauthn-mobile-connector': resolve(__dirname, 'vault/webauthn-mobile-connector.html'),
-    'sso-connector': resolve(__dirname, 'vault/sso-connector.html'),
-    'duo-redirect-connector': resolve(__dirname, 'vault/duo-redirect-connector.html'),
-    'redirect-connector': resolve(__dirname, 'vault/redirect-connector.html'),
+    vault: resolve(import.meta.dirname, 'vault/index.html'),
+    'webauthn-fallback-connector': resolve(import.meta.dirname, 'vault/webauthn-fallback-connector.html'),
+    'webauthn-connector': resolve(import.meta.dirname, 'vault/webauthn-connector.html'),
+    'webauthn-mobile-connector': resolve(import.meta.dirname, 'vault/webauthn-mobile-connector.html'),
+    'sso-connector': resolve(import.meta.dirname, 'vault/sso-connector.html'),
+    'duo-redirect-connector': resolve(import.meta.dirname, 'vault/duo-redirect-connector.html'),
+    'redirect-connector': resolve(import.meta.dirname, 'vault/redirect-connector.html'),
   };
 
   const rollupInput = isAdminBuild
-    ? { admin: resolve(__dirname, 'admin/index.html') }
+    ? { admin: resolve(import.meta.dirname, 'admin/index.html') }
     : isVaultBuild
     ? vaultEntries
     : {
         ...vaultEntries,
-        admin: resolve(__dirname, 'admin/index.html'),
+        admin: resolve(import.meta.dirname, 'admin/index.html'),
       };
 
   return {
-  root: resolve(__dirname),
+  root: resolve(import.meta.dirname),
   base: isAdminBuild ? '/admin/ui/' : '/',
   plugins: [
     vue(),
@@ -133,7 +133,7 @@ export default defineConfig(({ mode }) => {
 
           // 3. Admin Control Plane UI SPA
           if (cleanUrl === '/admin/ui' || cleanUrl === '/admin/ui/') {
-            const adminHtmlPath = resolve(__dirname, 'admin/index.html');
+            const adminHtmlPath = resolve(import.meta.dirname, 'admin/index.html');
             if (fs.existsSync(adminHtmlPath)) {
               let html = fs.readFileSync(adminHtmlPath, 'utf-8');
               html = await server.transformIndexHtml('/admin/ui/', html);
@@ -154,7 +154,7 @@ export default defineConfig(({ mode }) => {
             '/redirect-connector.html',
           ]);
           if (connectorRoutes.has(cleanUrl)) {
-            const connectorHtmlPath = resolve(__dirname, `vault${cleanUrl}`);
+            const connectorHtmlPath = resolve(import.meta.dirname, `vault${cleanUrl}`);
             if (fs.existsSync(connectorHtmlPath)) {
               let html = fs.readFileSync(connectorHtmlPath, 'utf-8');
               html = await server.transformIndexHtml(cleanUrl, html);
@@ -195,7 +195,7 @@ export default defineConfig(({ mode }) => {
             acceptHeader.includes('text/html');
 
           if (isHtmlRequest) {
-            const vaultHtmlPath = resolve(__dirname, 'vault/index.html');
+            const vaultHtmlPath = resolve(import.meta.dirname, 'vault/index.html');
             if (fs.existsSync(vaultHtmlPath)) {
               let html = fs.readFileSync(vaultHtmlPath, 'utf-8');
               html = await server.transformIndexHtml('/', html);
@@ -239,9 +239,9 @@ export default defineConfig(({ mode }) => {
   ],
   resolve: {
     alias: {
-      '@admin': resolve(__dirname, 'admin/src'),
-      '@vault': resolve(__dirname, 'vault/src'),
-      '@shared': resolve(__dirname, 'shared'),
+      '@admin': resolve(import.meta.dirname, 'admin/src'),
+      '@vault': resolve(import.meta.dirname, 'vault/src'),
+      '@shared': resolve(import.meta.dirname, 'shared'),
     },
   },
   build: {

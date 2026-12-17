@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { useThemeStore } from '../stores/theme.ts';
 import { getQueryParam } from '../crypto/webauthn.ts';
-import { Building2, CheckCircle2, AlertCircle, X } from 'lucide-vue-next';
+import { Building2, CheckCircle2, AlertCircle, X } from '@lucide/vue';
 
 const themeStore = useThemeStore();
 

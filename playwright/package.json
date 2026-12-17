@@ -8,14 +8,14 @@
     "author": "",
     "license": "ISC",
     "devDependencies": {
-        "@playwright/test": "1.60.0",
-        "dotenv": "17.4.2",
+        "@playwright/test": "1.66.0",
+        "dotenv": "18.0.10",
         "dotenv-expand": "13.0.0",
         "maildev": "npm:@timshel_npm/maildev@3.2.19"
     },
     "dependencies": {
-        "mysql2": "3.22.3",
-        "otpauth": "9.5.1",
-        "pg": "8.21.0"
+        "mysql2": "3.27.0",
+        "otpauth": "9.6.0",
+        "pg": "8.23.1"
     }
 }

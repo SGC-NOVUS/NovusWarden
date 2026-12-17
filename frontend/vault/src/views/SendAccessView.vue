@@ -5,7 +5,7 @@ import { api, RawSend } from '../api/client.ts';
 import { base64ToBytes } from '../crypto/utils.ts';
 import { deriveSendKey, decrypt, decryptBytes, hashSendPassword } from '../crypto/symmetric.ts';
 import { copyTextToClipboard } from '@shared/clipboard.ts';
-import { ShieldCheck, FileText, Download, Lock, AlertTriangle, Copy, Check } from 'lucide-vue-next';
+import { ShieldCheck, FileText, Download, Lock, AlertTriangle, Copy, Check } from '@lucide/vue';
 
 const route = useRoute();
 const router = useRouter();

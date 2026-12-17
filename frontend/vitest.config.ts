@@ -4,9 +4,9 @@ import { resolve } from 'path';
 export default defineConfig({
   resolve: {
     alias: {
-      '@admin': resolve(__dirname, 'admin/src'),
-      '@vault': resolve(__dirname, 'vault/src'),
-      '@shared': resolve(__dirname, 'shared'),
+      '@admin': resolve(import.meta.dirname, 'admin/src'),
+      '@vault': resolve(import.meta.dirname, 'vault/src'),
+      '@shared': resolve(import.meta.dirname, 'shared'),
     },
   },
   test: {

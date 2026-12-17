@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useThemeStore } from '../stores/theme.ts';
 import { getQueryParam, buildMobileDeeplinkUri } from '../crypto/webauthn.ts';
-import { ShieldCheck, CheckCircle2, AlertCircle, X } from 'lucide-vue-next';
+import { ShieldCheck, CheckCircle2, AlertCircle, X } from '@lucide/vue';
 
 const themeStore = useThemeStore();
 
@@ -37,7 +37,7 @@ function redirectToDuoFrameless(redirectUrl: string) {
   if (!duoHostRegex.test(parsed.hostname)) {
     throw new Error('Недопустимый домен Duo Security');
   }
-  window.location.href = redirectUrl;
+  window.location.href = parsed.href;
 }
 
 function showHandoff(client: string) {

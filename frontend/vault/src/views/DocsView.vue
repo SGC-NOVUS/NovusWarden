@@ -18,7 +18,7 @@ import {
   Monitor,
   ArrowLeft,
   CheckCircle2,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 
 const route = useRoute();
 const authStore = useAuthStore();

@@ -94,7 +94,6 @@ cargo run --features sqlite
 
 - Complete handbook (Users, Organizations, Admins, Security): [docs/DOCUMENTATION.md](./docs/DOCUMENTATION.md)
 - Repository layout & localization pipeline: [docs/PROJECT_STRUCTURE.md](./docs/PROJECT_STRUCTURE.md)
-- Audit & implementation roadmap: [docs/AUDIT_AND_ROADMAP.md](./docs/AUDIT_AND_ROADMAP.md)
 - Localization workflow: [docs/i18n.md](./docs/i18n.md)
 
 ## Support

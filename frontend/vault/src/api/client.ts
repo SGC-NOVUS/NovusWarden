@@ -237,9 +237,13 @@ export function getDeviceIdentifier(): string {
   const storageKey = 'novus_device_id';
   let id = localStorage.getItem(storageKey);
   if (!id) {
-    id = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID()
-      : `web-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      id = crypto.randomUUID();
+    } else {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      id = `web-${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')}`;
+    }
     localStorage.setItem(storageKey, id);
   }
   return id;

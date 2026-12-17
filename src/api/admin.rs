@@ -57,7 +57,6 @@ pub fn routes() -> Vec<Route> {
         admin_session_unauth,
         admin_page,
         admin_page_legacy,
-        admin_page_login,
         invite_user,
         logout,
         delete_user,
@@ -621,27 +620,18 @@ fn get_config_json(_token: AdminToken, locale: RequestLocale) -> Json<Value> {
     }))
 }
 
-#[get("/", rank = 2)]
-#[allow(clippy::needless_pass_by_value)]
-fn admin_page_login(locale: RequestLocale) -> ApiResult<Html<String>> {
-    if is_admin_locked() {
-        return render_admin_locked(&locale.locale);
-    }
-    render_admin_login(None, None, &locale.locale)
-}
-
 #[get("/unlock?<token>")]
 #[allow(clippy::needless_pass_by_value)]
 fn admin_unlock(token: &str, locale: RequestLocale) -> ApiResult<Html<String>> {
     let mut state = ADMIN_LOCKOUT.lock().unwrap();
-    if state.locked && state.unlock_token.as_deref() == Some(token) {
+    if state.locked && state.unlock_token.as_deref().is_some_and(|expected| crate::crypto::ct_eq(expected, token)) {
         state.locked = false;
         state.failed_attempts = 0;
         state.unlock_token = None;
         info!("Admin panel successfully unlocked via emergency token link.");
         render_admin_unlocked(&locale.locale)
     } else {
-        warn!("Invalid or expired admin unlock token attempt: {token}");
+        warn!("Invalid or expired admin unlock token attempt.");
         let msg = if crate::i18n::is_russian(&locale.locale) {
             "Ключ разблокировки недействителен, устарел или панель уже разблокирована."
         } else {
@@ -936,7 +926,7 @@ async fn test_telegram(data: Json<AdminTelegramTestData>, _token: AdminToken) ->
     })))
 }
 
-#[get("/logout")]
+#[post("/logout")]
 fn logout(cookies: &CookieJar<'_>) -> Redirect {
     cookies.remove(Cookie::build(COOKIE_NAME).path(admin_path()));
     Redirect::to(admin_path())

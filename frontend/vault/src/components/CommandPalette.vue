@@ -20,7 +20,7 @@ import {
   Copy,
   X,
   CornerDownLeft,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 
 const props = defineProps<{
   open: boolean;

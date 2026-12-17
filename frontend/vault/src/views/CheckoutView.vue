@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useThemeStore } from '../stores/theme.ts';
-import { Sparkles, CheckCircle2, ShieldCheck, ArrowLeft } from 'lucide-vue-next';
+import { Sparkles, CheckCircle2, ShieldCheck, ArrowLeft } from '@lucide/vue';
 
 const route = useRoute();
 const themeStore = useThemeStore();

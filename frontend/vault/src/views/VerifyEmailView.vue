@@ -3,7 +3,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { useThemeStore } from '../stores/theme.ts';
 import { api } from '../api/client.ts';
-import { MailCheck, CheckCircle2, AlertCircle } from 'lucide-vue-next';
+import { MailCheck, CheckCircle2, AlertCircle } from '@lucide/vue';
 
 const route = useRoute();
 const themeStore = useThemeStore();

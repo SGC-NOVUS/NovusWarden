@@ -32,7 +32,7 @@ import {
   RefreshCw,
   Layers,
   KeyRound,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 
 const router = useRouter();
 const authStore = useAuthStore();

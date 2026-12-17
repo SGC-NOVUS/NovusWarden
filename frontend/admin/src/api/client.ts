@@ -232,7 +232,7 @@ export const api = {
   },
 
   async logout(): Promise<void> {
-    await fetch(adminUrl('/admin/logout'), { method: 'GET' }).catch(() => {});
+    await fetch(adminUrl('/admin/logout'), { method: 'POST' }).catch(() => {});
     authState.value.needsAuth = true;
     authState.value.isAuthenticated = false;
     authState.value.checked = true;

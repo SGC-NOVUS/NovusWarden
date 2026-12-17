@@ -95,6 +95,11 @@ fn persist_store(store: &WebPushStore) -> Result<(), Error> {
     let content = serde_json::to_string_pretty(store)
         .map_err(|e| Error::new("Failed to serialize WebPush store", e.to_string()))?;
     fs::write(&tmp_path, content).map_err(|e| Error::new("Failed to write WebPush temp file", e.to_string()))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        drop(fs::set_permissions(&tmp_path, fs::Permissions::from_mode(0o600)));
+    }
     fs::rename(&tmp_path, &path).map_err(|e| Error::new("Failed to commit WebPush store", e.to_string()))?;
     Ok(())
 }

@@ -3,7 +3,7 @@ import { ref, computed } from 'vue';
 import { useAuthStore } from '../stores/auth.ts';
 import { useThemeStore } from '../stores/theme.ts';
 import { api } from '../api/client.ts';
-import { HelpCircle, Mail, CheckCircle2, AlertCircle, ArrowLeft } from 'lucide-vue-next';
+import { HelpCircle, Mail, CheckCircle2, AlertCircle, ArrowLeft } from '@lucide/vue';
 
 const authStore = useAuthStore();
 const themeStore = useThemeStore();

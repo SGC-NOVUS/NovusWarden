@@ -27,7 +27,7 @@ import {
   AlertCircle,
   Send,
   X,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 
 const themeStore = useThemeStore();
 const { locale, t, cycleLocale } = useI18n();
@@ -135,13 +135,17 @@ let parsedParamsDone = false;
 
 function submitAssertionResult(dataString: string) {
   if (isVerified.value) return;
+  const targetOrigin =
+    typeof window !== 'undefined' && window.location.origin && window.location.origin !== 'null'
+      ? window.location.origin
+      : '*';
   window.postMessage(
     {
       command: 'webAuthnResult',
       data: dataString,
       remember: rememberDevice.value,
     },
-    '*'
+    targetOrigin
   );
   isVerified.value = true;
 }

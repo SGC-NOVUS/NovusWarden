@@ -14,7 +14,7 @@ import {
   RefreshCw,
   Trash2,
   Smartphone,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 
 const authStore = useAuthStore();
 

@@ -38,7 +38,7 @@ import {
   LogOut,
   Layers,
   Copy,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 
 const props = withDefaults(
   defineProps<{
@@ -98,7 +98,10 @@ const fullName = ref(authStore.profile?.name || '');
 const masterPasswordHint = ref('');
 const preferredCulture = ref<SupportedLocale>(locale.value);
 const isSavingProfile = ref(false);
-const securityStamp = ref('s-' + Math.random().toString(36).substring(2, 10));
+const securityStamp = ref(
+  's-' +
+    Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('')
+);
 const fingerprintPhrase = ref('');
 const pinInput = ref('');
 const timeoutMinutes = ref(authStore.vaultTimeoutMinutes);

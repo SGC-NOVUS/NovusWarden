@@ -442,6 +442,7 @@ macro_rules! make_config {
                 // Pass types will always be masked and no need to put them in the list.
                 // Besides Pass, only String types will be masked via privacy_mask.
                 const PRIVACY_CONFIG: &[&str] = &[
+                    "admin_email",
                     "allowed_connect_src",
                     "allowed_iframe_ancestors",
                     "database_url",
@@ -461,6 +462,7 @@ macro_rules! make_config {
                     "sso_authority",
                     "sso_callback_path",
                     "sso_client_id",
+                    "telegram_admin_chat_id",
                     "webauthn_allowed_origins",
                     "webauthn_rp_id",
                     "yubico_client_id",
