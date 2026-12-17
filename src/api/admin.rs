@@ -228,7 +228,7 @@ fn is_admin_locked() -> bool {
 }
 
 fn get_admin_lockout_info() -> AdminLockoutState {
-    ADMIN_LOCKOUT.lock().map(|s| s.clone()).unwrap_or_default()
+    ADMIN_LOCKOUT.lock().map_or_default(|s| s.clone())
 }
 
 fn render_admin_locked(locale: &str) -> ApiResult<Html<String>> {

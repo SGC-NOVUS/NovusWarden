@@ -196,7 +196,7 @@ impl Cipher {
                     .inspect_err(|e| warn!("Error parsing fields {e:?} for {}", self.uuid))
                     .ok()
             })
-            .map(|d| {
+            .map_or_default(|d| {
                 d.into_iter()
                     .map(|mut f| {
                         // Check if the `type` key is a number, strings break some clients
@@ -216,8 +216,7 @@ impl Cipher {
                         f.data
                     })
                     .collect()
-            })
-            .unwrap_or_default();
+            });
 
         let password_history_json: Vec<_> = self
             .password_history
@@ -227,7 +226,7 @@ impl Cipher {
                     .inspect_err(|e| warn!("Error parsing password history {e:?} for {}", self.uuid))
                     .ok()
             })
-            .map(|d| {
+            .map_or_default(|d| {
                 // Check every password history item if they are valid and return it.
                 // If a password field has the type `null` skip it, it breaks newer Bitwarden clients
                 // A second check is done to verify the lastUsedDate exists and is a valid DateTime string, if not the epoch start time will be used
@@ -246,8 +245,7 @@ impl Cipher {
                         d
                     })
                     .collect()
-            })
-            .unwrap_or_default();
+            });
 
         // Get the type_data or a default to an empty json object '{}'.
         // If not passing an empty object, mobile clients will crash.

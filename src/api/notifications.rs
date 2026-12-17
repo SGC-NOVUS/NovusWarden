@@ -664,7 +664,7 @@ impl AnonymousWebSocketSubscriptions {
 
     async fn send_update(&self, token: &str, data: &[u8]) {
         // Clone the senders so the map isn't kept locked while sending.
-        let senders = self.map.get(token).map(|v| v.clone()).unwrap_or_default();
+        let senders = self.map.get(token).map_or_default(|v| v.clone());
         for (_, sender) in senders {
             if let Err(e) = sender.send(Message::binary(data)).await {
                 error!("Error sending WS update {e}");

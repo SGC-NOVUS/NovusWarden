@@ -203,6 +203,8 @@ fn parse_args() {
     }
 }
 
+// `ring` is retained intentionally so multi-arch musl Alpine static builds do not require `aws-lc-sys`.
+#[allow(deprecated)]
 fn install_rustls_crypto_provider() {
     if rustls::crypto::CryptoProvider::get_default().is_none() {
         rustls::crypto::ring::default_provider()

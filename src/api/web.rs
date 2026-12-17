@@ -220,7 +220,7 @@ fn web_vault_redirect() -> Redirect {
 
 #[get("/checkout")]
 fn web_checkout_redirect(uri: &rocket::http::uri::Origin<'_>) -> Redirect {
-    let qs = uri.query().map(|q| format!("?{}", q.as_str())).unwrap_or_default();
+    let qs = uri.query().map_or_default(|q| format!("?{}", q.as_str()));
     Redirect::to(format!("{}/#/checkout{qs}", CONFIG.domain_path()))
 }
 

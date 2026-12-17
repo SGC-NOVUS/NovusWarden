@@ -1,6 +1,6 @@
 [workspace.package]
 edition = "2024"
-rust-version = "1.97.1"
+rust-version = "1.100.1"
 license = "AGPL-3.0-only"
 repository = "https://github.com/SGC-NOVUS/NovusWarden"
 publish = false
@@ -10,7 +10,7 @@ members = ["macros"]
 
 [package]
 name = "novuswarden"
-version = "0.0.1"
+version = "0.1.0-beta"
 authors = [
     "SGC-NOVUS Core Team <support@sgc-novus.fun>",
     "Vaultwarden Contributors (see AUTHORS.md)",
@@ -85,7 +85,7 @@ num-derive = "0.5.1"
 bigdecimal = "0.4.11"
 
 # Web framework
-rocket = { version = "0.5.2", default-features = false, features = ["json", "tls"] }
+rocket = { version = "0.5.4", default-features = false, features = ["json", "tls"] }
 rocket_ws = { version = "0.1.1" }
 
 # WebSockets libraries
@@ -96,7 +96,7 @@ dashmap = "6.2.1"
 
 # Async futures
 futures = "0.3.34"
-tokio = { version = "1.54.1", features = [
+tokio = { version = "1.54.2", features = [
     "fs",
     "io-util",
     "net",
@@ -108,12 +108,12 @@ tokio = { version = "1.54.1", features = [
 tokio-util = { version = "0.7.20", features = ["compat"] }
 
 # A generic serialization/deserialization framework
-serde = { version = "1.0.229", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.154"
 include_dir = "0.7.4"
 
 # A safe, extensible ORM and Query builder
-diesel = { version = "2.3.14", features = ["chrono", "r2d2", "numeric", "64-column-tables"] }
+diesel = { version = "2.4.1", features = ["chrono", "r2d2", "numeric", "64-column-tables"] }
 diesel_migrations = "2.3.2"
 
 derive_more = { version = "2.1.1", features = [
@@ -224,7 +224,7 @@ svg-hush = "0.9.7"
 cached = { version = "4.0.3", features = ["async"] }
 
 # Used for custom short lived cookie jar during favicon extraction
-cookie = "0.18.2"
+cookie = "0.18.4"
 cookie_store = "0.22.1"
 
 # Used by U2F, JWT and PostgreSQL
@@ -263,8 +263,8 @@ rpassword = "7.5.4"
 grass_compiler = { version = "0.13.4", default-features = false }
 
 # File are accessed through Apache OpenDAL
-opendal = { version = "0.59.5", default-features = false, features = ["services-fs"] }
-opendal-http-transport-reqwest = { version = "0.59.5", default-features = false, features = ["rustls-no-provider"], optional = true }
+opendal = { version = "0.60.0", default-features = false, features = ["services-fs"] }
+opendal-http-transport-reqwest = { version = "0.60.0", default-features = false, features = ["rustls-no-provider"], optional = true }
 
 # For retrieving AWS credentials, including temporary SSO credentials
 aws-config = { version = "1.13.0", optional = true, default-features = false, features = [

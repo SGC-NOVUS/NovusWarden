@@ -118,26 +118,22 @@ pub fn get_vapid_public_key() -> String {
 
 pub fn list_user_subscriptions(user_uuid: &str) -> Vec<Value> {
     let guard = WEBPUSH_STORE.lock().unwrap();
-    guard
-        .users
-        .get(user_uuid)
-        .map(|subs| {
-            subs.iter()
-                .map(|s| {
-                    let host = url::Url::parse(&s.endpoint)
-                        .ok()
-                        .and_then(|u| u.host_str().map(str::to_owned))
-                        .unwrap_or_else(|| "push-service".to_owned());
-                    json!({
-                        "id": s.id,
-                        "endpointHost": host,
-                        "userAgent": s.user_agent,
-                        "createdAt": s.created_at,
-                    })
+    guard.users.get(user_uuid).map_or_default(|subs| {
+        subs.iter()
+            .map(|s| {
+                let host = url::Url::parse(&s.endpoint)
+                    .ok()
+                    .and_then(|u| u.host_str().map(str::to_owned))
+                    .unwrap_or_else(|| "push-service".to_owned());
+                json!({
+                    "id": s.id,
+                    "endpointHost": host,
+                    "userAgent": s.user_agent,
+                    "createdAt": s.created_at,
                 })
-                .collect()
-        })
-        .unwrap_or_default()
+            })
+            .collect()
+    })
 }
 
 pub fn upsert_subscription(
@@ -230,7 +226,7 @@ fn build_vapid_auth_header(endpoint: &str, subject: &str, pkcs8_b64: &str, pub_b
         "{}://{}{}",
         parsed.scheme(),
         parsed.host_str().unwrap_or_default(),
-        parsed.port().map(|p| format!(":{p}")).unwrap_or_default()
+        parsed.port().map_or_default(|p| format!(":{p}"))
     );
 
     let now_secs = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or(Duration::from_secs(0)).as_secs();

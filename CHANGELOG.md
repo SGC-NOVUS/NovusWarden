@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.1.0-beta] - 2026-12-17
+
+### 🚀 Architecture Modernization, Security Hardening & Bitwarden v2026.11 Parity
+
+### Added
+* **2-Step Email-First Registration Flow:**
+  * [`RegisterView.vue`](frontend/vault/src/views/RegisterView.vue) and `/identity/accounts/register/*` now guide users through email + locale verification first, then unlock the confirmed account setup step (`✓ Почта подтверждена`, readonly email, name, master password, confirmation, and conditional password hint when `passwordHintsAllowed` is enabled in `/api/config`).
+* **Multi-Domain WebAuthn / Passkeys Configuration:**
+  * Added `WEBAUTHN_RP_ID` and `WEBAUTHN_ALLOWED_ORIGINS` in [`src/config.rs`](src/config.rs) and `webauthn.rs`, plus Telegram guard 2FA approval integration in WebAuthn fallback/mobile connectors.
+* **Latest Bitwarden v2026.11 Compatibility:**
+  * Added Bitwarden v2026.11 `EventType` `1527`/`1528` support and updated Web Vault server/client config version reporting to `2026.11.3`.
+
+### Changed
+* **Full Stack & Toolchain Upgrade (December 2026):**
+  * **Rust Backend:** Upgraded toolchain and MSRV to **Rust `1.100.1`** (`Cargo.toml`, `rust-toolchain.toml`, multi-arch Docker builds) with updated dependencies including `rocket 0.5.4`, `diesel 2.4.1`, `opendal 0.60.0`, `tokio 1.54.2`, `serde 1.0.230`, and `cookie 0.18.4`.
+  * **Container Runtime:** Upgraded Alpine base image to **Alpine `3.25`** (`docker/DockerSettings.yaml`, regenerated `Dockerfile.alpine` / `Dockerfile.debian`) while keeping Node.js **26 LTS** for multi-stage builds.
+  * **Frontend Control Plane & Web Vault:** Upgraded to **Vue `3.5.47`**, **Vue Router `5.7.2`**, **Pinia `4.1.1`**, **Vite `8.4.4`**, **Vitest `5.1.2`**, **TypeScript `7.0.2`**, **Tailwind CSS `4.3.5`**, **`@vueuse/core 15.1.0`**, **`hash-wasm 4.13.0`**, and migrated icons from deprecated `lucide-vue-next` to **`@lucide/vue 1.94.0`**.
+  * **CI/CD & Test Tooling:** Pinned GitHub Actions to latest releases (`setup-node v7.2.0`, `setup-python v7.1.0` / Python `3.14`, `docker/login-action v4.8.0`, `docker/metadata-action v6.2.0`, `docker/build-push-action v7.4.0`), fixed `docker-compose.yml` (`ENABLE_WEBSOCKET=true`), and updated Playwright E2E dependencies (`@playwright/test 1.66.0`).
+* **Full API Error Localization:**
+  * Removed the `key_is_locale_scoped` restriction in [`src/i18n.rs`](src/i18n.rs) so `en`, `ru`, and `uk` dictionaries apply across all API endpoints and registration errors.
+* **UI Theme & Contrast:**
+  * Harmonized Light & Dark theme color palettes and contrast across Vault auth, WebAuthn/Telegram connectors, and Admin Control Plane.
+
+### Security
+* **WebAuthn & Connector Hardening:**
+  * Enforced strict protocol allowlist validation on `callbackUri` (`isSafeWebauthnCallbackUri`) and `postMessage` `parentOrigin` in [`webauthn.ts`](frontend/vault/src/crypto/webauthn.ts) and connector views, eliminating reflected `javascript:` XSS, open redirects, and wildcard `postMessage` origin leaks (resolving CodeQL alerts in `DuoRedirectApp.vue` and `webauthn.ts`).
+  * Replaced `Math.random()` in client device ID and security stamp helpers with `crypto.getRandomValues`.
+* **Admin Control Plane & Secrets:**
+  * Switched admin emergency unlock verification to constant-time `crate::crypto::ct_eq` and stopped logging submitted unlock tokens (`src/api/admin.rs`).
+  * Changed admin logout from `GET` to `POST /admin/logout` to prevent CSRF logout, masked `admin_email` and `telegram_admin_chat_id` in diagnostics (`PRIVACY_CONFIG`), and enforced `0600` file permissions when saving `novus_webpush.json`.
+
+---
+
 ## [0.0.1-beta] - 2026-11-01 (Pre-Release)
 
 ### 🚀 Initial Beta Pre-Release by SGC-NOVUS (System Generations Core Novus)
